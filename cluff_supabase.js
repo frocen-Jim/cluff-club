@@ -3,6 +3,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL = 'https://xevxcfnregfwgwzxcmiv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable__lP4PRFwpc5ko-fw9dT7OA_Tmfz7STT';
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const PHOTO_BUCKET = 'cluff-profile-photos';
+let previewObjectUrl = null;
 
 localStorage.removeItem('cluff.demo.users.v1');
 localStorage.removeItem('cluff.demo.session.v1');
@@ -26,6 +28,14 @@ function toast(message) {
   setTimeout(() => element.classList.remove('show'), 3200);
 }
 
+function setPhotoPreview(url, isObjectUrl = false) {
+  if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+  previewObjectUrl = isObjectUrl ? url : null;
+  const image = $('#photoPreview');
+  image.src = url || '';
+  image.style.display = url ? 'block' : 'none';
+}
+
 function closeModal() {
   modal.classList.remove('show');
   document.body.style.overflow = '';
@@ -33,21 +43,23 @@ function closeModal() {
 
 function openModal(mode) {
   form.reset();
+  setPhotoPreview('');
   form.dataset.mode = mode;
   $('#modalTitle').textContent = mode === 'login' ? 'เข้าสู่ระบบ CLUFF' : mode === 'edit' ? 'แก้ไขโปรไฟล์' : 'เข้าร่วม CLUFF';
   $('#accountEmailWrap').style.display = mode === 'edit' ? 'none' : '';
   $('#passwordWrap').style.display = mode === 'edit' ? 'none' : '';
   form.querySelectorAll('.field').forEach((field) => {
-    if (!['accountEmailWrap', 'passwordWrap'].includes(field.id)) field.style.display = mode === 'login' ? 'none' : '';
+    const isAccountField = ['accountEmailWrap', 'passwordWrap'].includes(field.id);
+    field.style.display = mode === 'login' || (mode === 'join' && !isAccountField) ? 'none' : '';
   });
   $('#email').required = mode !== 'edit';
   $('#password').required = mode !== 'edit';
   $('#password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
-  $('#submitProfile').textContent = mode === 'login' ? 'เข้าสู่ระบบ' : mode === 'join' ? 'สร้างบัญชีและโปรไฟล์' : 'บันทึกโปรไฟล์';
+  $('#submitProfile').textContent = mode === 'login' ? 'เข้าสู่ระบบ' : mode === 'join' ? 'สร้างบัญชี' : 'บันทึกโปรไฟล์';
   $('#formNote').textContent = mode === 'login'
     ? 'เข้าสู่ระบบด้วยบัญชี CLUFF ของคุณ'
     : mode === 'join'
-      ? 'บัญชีและโปรไฟล์จะบันทึกออนไลน์ คุณต้องยืนยันอีเมลก่อนเข้าสู่ระบบ'
+      ? 'สมัครบัญชีก่อน แล้วยืนยันอีเมล จากนั้นเข้าสู่ระบบเพื่อสร้างโปรไฟล์และอัปโหลดรูป'
       : 'ข้อมูลติดต่อจะเปิดเผยเมื่อคุณเปิดสวิตช์แชร์เท่านั้น';
 
   if (mode === 'edit' && currentUser) {
@@ -56,7 +68,7 @@ function openModal(mode) {
     $('#displayName').value = profile.display_name || '';
     $('#age').value = profile.age || '';
     $('#profileArea').value = profile.area || '';
-    $('#photoUrl').value = profile.photo_url || '';
+    setPhotoPreview(profile.photo_url || '');
     $('#interests').value = (profile.interests || []).join(', ');
     $('#lineId').value = contacts.line_id || '';
     $('#whatsapp').value = contacts.whatsapp || '';
@@ -138,12 +150,24 @@ async function refreshSession(user) {
 
 async function saveProfile() {
   const age = $('#age').value ? Number($('#age').value) : null;
+  let photoUrl = currentUser.profile?.photo_url || null;
+  const file = $('#photoFile').files?.[0];
+  if (file) {
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) throw new Error('กรุณาเลือกรูป JPG, PNG หรือ WebP');
+    if (file.size > 5 * 1024 * 1024) throw new Error('รูปต้องมีขนาดไม่เกิน 5 MB');
+    const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+    const path = `${currentUser.id}/${crypto.randomUUID()}.${extension}`;
+    const { error: uploadError } = await supabase.storage.from(PHOTO_BUCKET).upload(path, file, { cacheControl: '3600', contentType: file.type, upsert: false });
+    if (uploadError) throw uploadError;
+    photoUrl = supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+  }
   const { error } = await supabase.from('profiles').upsert({
     id: currentUser.id,
     display_name: $('#displayName').value.trim() || currentUser.email.split('@')[0],
     age,
     area: $('#profileArea').value || null,
-    photo_url: $('#photoUrl').value.trim() || null,
+    photo_url: photoUrl,
     interests: $('#interests').value.split(',').map((value) => value.trim()).filter(Boolean),
     is_public: true
   }, { onConflict: 'id' });
@@ -190,17 +214,25 @@ form.onsubmit = async (event) => {
       if (error) throw error;
       if (!data.session) {
         toast('ส่งลิงก์ยืนยันไปที่อีเมลแล้ว กรุณายืนยันก่อนเข้าสู่ระบบ');
+        closeModal();
         return;
       }
       currentUser = { id: data.user.id, email: data.user.email, profile: {}, contacts: {} };
-      await saveProfile();
+      await loadMyProfile();
       closeModal();
-      toast('สร้างบัญชีและโปรไฟล์แล้ว');
+      openModal('edit');
+      toast('สร้างบัญชีแล้ว ตั้งค่าโปรไฟล์ของคุณได้เลย');
     } else if (mode === 'login') {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
+      await refreshSession(data.user);
       closeModal();
-      toast('เข้าสู่ระบบแล้ว');
+      if (currentUser && !currentUser.profile?.is_public) {
+        openModal('edit');
+        toast('เข้าสู่ระบบแล้ว ตั้งค่าโปรไฟล์ของคุณก่อนแสดงในรายชื่อ');
+      } else {
+        toast('เข้าสู่ระบบแล้ว');
+      }
     } else {
       await saveProfile();
       closeModal();
@@ -219,6 +251,17 @@ document.querySelectorAll('.chip').forEach((button) => button.onclick = () => {
   button.classList.add('active');
   selected = button.dataset.tag;
   render();
+});
+$('#photoFile').addEventListener('change', () => {
+  const file = $('#photoFile').files?.[0];
+  if (!file) return setPhotoPreview(currentUser?.profile?.photo_url || '');
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+    $('#photoFile').value = '';
+    setPhotoPreview(currentUser?.profile?.photo_url || '');
+    toast(file.size > 5 * 1024 * 1024 ? 'รูปต้องมีขนาดไม่เกิน 5 MB' : 'กรุณาเลือกรูป JPG, PNG หรือ WebP');
+    return;
+  }
+  setPhotoPreview(URL.createObjectURL(file), true);
 });
 $('#q').addEventListener('input', render);
 $('#area').addEventListener('change', render);
