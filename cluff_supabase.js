@@ -8,6 +8,10 @@ let previewObjectUrl = null;
 let coverPreviewObjectUrl = null;
 let activeMemberProfileId = null;
 let profilePostsCache = [];
+let postReactionsCache = [];
+let postCommentsCache = [];
+let postCommenterProfiles = {};
+let postPhotoPreviewUrl = null;
 
 localStorage.removeItem('cluff.demo.users.v1');
 localStorage.removeItem('cluff.demo.session.v1');
@@ -25,6 +29,8 @@ const copy = {
 const t = (key) => copy[language][key] || copy.th[key] || key;
 Object.assign(copy.th,{photoFeed:'โพสต์ของสมาชิก',photoFeedHint:'เรื่องราวและภาพที่เจ้าของโปรไฟล์แชร์',addPhoto:'แชร์รูปลงในโปรไฟล์',postPhoto:'โพสต์ลงโปรไฟล์',emptyPosts:'ยังไม่มีโพสต์ในโปรไฟล์นี้',feedPosts:'โพสต์',feedPhotos:'รูปภาพ',captionPlaceholder:'เขียนข้อความหรือคำบรรยายสั้น ๆ'});
 Object.assign(copy.en,{photoFeed:'Member posts',photoFeedHint:'Stories and photos shared by the profile owner',addPhoto:'Share a photo on your profile',postPhoto:'Post to profile',emptyPosts:'No posts on this profile yet',feedPosts:'Posts',feedPhotos:'Photos',captionPlaceholder:'Write a note or a short caption'});
+Object.assign(copy.th,{pickPhoto:'▧ เลือกจากคลังรูป',editPhoto:'เปลี่ยนรูปโพสต์',reaction:'ปฏิกิริยา',like:'ถูกใจ',comments:'คอมเมนต์',commentPlaceholder:'เขียนคอมเมนต์...',sendComment:'ส่ง',editPost:'แก้ไข',deletePost:'ลบโพสต์',savePost:'บันทึก',cancelEdit:'ยกเลิก',noComments:'ยังไม่มีคอมเมนต์',deleteComment:'ลบคอมเมนต์',confirmDeletePost:'ลบโพสต์นี้ใช่ไหม? รูปและคอมเมนต์ของโพสต์จะถูกลบด้วย',confirmDeleteComment:'ลบคอมเมนต์นี้ใช่ไหม?',loginToReact:'เข้าสู่ระบบเพื่อแสดงปฏิกิริยา',loginToComment:'เข้าสู่ระบบเพื่อคอมเมนต์',postUpdated:'แก้ไขโพสต์แล้ว',postDeleted:'ลบโพสต์แล้ว',commentAdded:'เพิ่มคอมเมนต์แล้ว'});
+Object.assign(copy.en,{pickPhoto:'▧ Choose from photo library',editPhoto:'Change post photo',reaction:'Reaction',like:'Like',comments:'Comments',commentPlaceholder:'Write a comment...',sendComment:'Send',editPost:'Edit',deletePost:'Delete post',savePost:'Save',cancelEdit:'Cancel',noComments:'No comments yet',deleteComment:'Delete comment',confirmDeletePost:'Delete this post? Its photo and comments will also be deleted.',confirmDeleteComment:'Delete this comment?',loginToReact:'Log in to react',loginToComment:'Log in to comment',postUpdated:'Post updated',postDeleted:'Post deleted',commentAdded:'Comment added'});
 function setPasswordVisibility(visible) {
   const password = $('#password');
   const toggle = $('#togglePassword');
@@ -55,6 +61,7 @@ function applyLanguage() {
   const help=$('#photoFile')?.closest('.photo-upload')?.querySelector('small'); if(help) help.textContent=t('photoHelp');
   const coverHelp=$('#coverFile')?.closest('.photo-upload')?.querySelector('small'); if(coverHelp) coverHelp.textContent=t('coverHelp');
   $('#photoFeedTitle').textContent=t('photoFeed'); $('#photoFeedHint').textContent=t('photoFeedHint'); $('#photoPostForm label').textContent=t('addPhoto'); $('#submitPhotoPost').textContent=t('postPhoto'); $('#profilePostEmpty').textContent=t('emptyPosts'); $('#profileTabPosts').textContent=t('feedPosts'); $('#profileTabPhotos').textContent=t('feedPhotos');
+  $('#photoPickLabel').textContent=t('pickPhoto'); $('#coverPickLabel').textContent=t('pickPhoto'); $('#postPickLabel').textContent=t('pickPhoto');
   const ageInput=$('#age'); if(ageInput) ageInput.placeholder=language==='th'?'18+':'18+';
   setPasswordVisibility($('#password').type === 'text');
   const modalMode=form.dataset.mode;
@@ -181,9 +188,24 @@ async function showMemberProfile(profileId) {
 }
 
 async function loadProfilePosts(profileId) {
-  const {data,error}=await supabase.from('profile_posts').select('id,photo_url,caption,created_at').eq('profile_id',profileId).order('created_at',{ascending:false});
+  const {data,error}=await supabase.from('profile_posts').select('id,profile_id,photo_url,caption,created_at').eq('profile_id',profileId).order('created_at',{ascending:false});
   if(error){console.error(error);toast(language==='th'?'โหลดโพสต์ไม่สำเร็จ':'Could not load posts');return;}
   profilePostsCache=data||[];
+  const postIds=profilePostsCache.map(post=>post.id);
+  postReactionsCache=[];postCommentsCache=[];postCommenterProfiles={};
+  if(postIds.length){
+    const [reactionResult,commentResult]=await Promise.all([
+      supabase.from('profile_post_reactions').select('post_id,user_id,reaction').in('post_id',postIds),
+      supabase.from('profile_post_comments').select('id,post_id,user_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true})
+    ]);
+    if(reactionResult.error)console.error(reactionResult.error); else postReactionsCache=reactionResult.data||[];
+    if(commentResult.error)console.error(commentResult.error); else postCommentsCache=commentResult.data||[];
+    const userIds=[...new Set(postCommentsCache.map(comment=>comment.user_id))];
+    if(userIds.length){
+      const {data:members,error:memberError}=await supabase.from('member_directory').select('id,display_name,photo_url').in('id',userIds);
+      if(memberError)console.error(memberError); else postCommenterProfiles=Object.fromEntries((members||[]).map(member=>[member.id,member]));
+    }
+  }
   renderProfilePosts();
 }
 
@@ -192,8 +214,16 @@ function renderProfilePosts(){
   $('#profilePostCount').textContent=String(posts.length);
   feed.innerHTML=posts.map(post=>{
     const date=post.created_at?new Date(post.created_at).toLocaleDateString(language==='th'?'th-TH':'en-US',{day:'numeric',month:'short',year:'numeric'}):'';
-    return '<article class="social-post"><header class="social-post-head"><img src="'+safeText($('#memberAvatar').src)+'" alt=""><div><strong>'+safeText($('#memberProfileName').textContent)+'</strong><small>'+safeText(date)+'</small></div></header>'+(post.caption?'<p class="social-post-copy">'+safeText(post.caption)+'</p>':'')+'<img class="social-post-photo" src="'+safeText(post.photo_url)+'" alt="'+safeText(post.caption||'CLUFF photo')+'" loading="lazy"></article>';
+    const reactions=postReactionsCache.filter(item=>item.post_id===post.id), comments=postCommentsCache.filter(item=>item.post_id===post.id);
+    const ownReaction=reactions.find(item=>item.user_id===currentUser?.id)?.reaction||'like';
+    const emoji={like:'👍',love:'❤️',laugh:'😆',wow:'😮',sad:'😢',angry:'😡'};
+    const counts={};for(const item of reactions)counts[item.reaction]=(counts[item.reaction]||0)+1;
+    const summary=Object.keys(counts).map(key=>emoji[key]+' '+counts[key]).join('　');
+    const commentHtml=comments.map(comment=>{const member=postCommenterProfiles[comment.user_id]||{};const ownComment=!!currentUser&&comment.user_id===currentUser.id;const commenterName=member.display_name||(ownComment?currentUser.profile?.display_name:'')||(language==='th'?'สมาชิก':'Member');return '<div class="post-comment"><div class="post-comment-bubble"><strong>'+safeText(commenterName)+'</strong><span>'+safeText(comment.body)+'</span></div>'+(ownComment?'<button class="delete-comment" type="button" data-action="delete-comment" data-comment-id="'+safeText(comment.id)+'" aria-label="'+safeText(t('deleteComment'))+'">×</button>':'')+'</div>';}).join('');
+    const owner=!!currentUser&&currentUser.id===post.profile_id;
+    return '<article class="social-post" data-post-id="'+safeText(post.id)+'"><header class="social-post-head"><img src="'+safeText($('#memberAvatar').src)+'" alt=""><div><strong>'+safeText($('#memberProfileName').textContent)+'</strong><small>'+safeText(date)+'</small></div>'+(owner?'<div class="post-owner-actions"><button class="post-owner-btn" type="button" data-action="edit-post">✎ '+safeText(t('editPost'))+'</button><button class="post-owner-btn danger" type="button" data-action="delete-post">'+safeText(t('deletePost'))+'</button></div>':'')+'</header>'+(post.caption?'<p class="social-post-copy">'+safeText(post.caption)+'</p>':'')+'<img class="social-post-photo" src="'+safeText(post.photo_url)+'" alt="'+safeText(post.caption||'CLUFF photo')+'" loading="lazy"><form class="post-edit-form" data-post-id="'+safeText(post.id)+'" hidden><textarea maxlength="300">'+safeText(post.caption||'')+'</textarea><input class="photo-picker" id="editPostPhoto-'+safeText(post.id)+'" type="file" accept="image/jpeg,image/png,image/webp"><label class="photo-pick" for="editPostPhoto-'+safeText(post.id)+'">'+safeText(t('editPhoto'))+'</label><div class="post-edit-buttons"><button class="post-owner-btn" type="button" data-action="cancel-edit">'+safeText(t('cancelEdit'))+'</button><button class="join" type="submit">'+safeText(t('savePost'))+'</button></div></form><div class="social-post-actions"><div class="reaction-control"><select data-reaction-choice aria-label="'+safeText(t('reaction'))+'"><option value="like">👍</option><option value="love">❤️</option><option value="laugh">😆</option><option value="wow">😮</option><option value="sad">😢</option><option value="angry">😡</option></select><button class="social-action-btn" type="button" data-action="react" aria-pressed="'+String(reactions.some(item=>item.user_id===currentUser?.id))+'">'+emoji[ownReaction]+' '+safeText(t('like'))+'</button></div><button class="social-action-btn" type="button" data-action="focus-comment">💬 '+safeText(t('comments'))+' '+comments.length+'</button><span class="reaction-summary">'+safeText(summary)+'</span></div><section class="post-comments"><div class="post-comment-list">'+(commentHtml||'<div class="post-empty-comments">'+safeText(t('noComments'))+'</div>')+'</div><form class="comment-form" data-post-id="'+safeText(post.id)+'"><input maxlength="1000" aria-label="'+safeText(t('comments'))+'" placeholder="'+safeText(t('commentPlaceholder'))+'" required><button type="submit">'+safeText(t('sendComment'))+'</button></form></section></article>';
   }).join('');
+  feed.querySelectorAll('.social-post').forEach(article=>{const own=postReactionsCache.find(item=>item.post_id===article.dataset.postId&&item.user_id===currentUser?.id);article.querySelector('[data-reaction-choice]').value=own?.reaction||'like';});
   grid.innerHTML=posts.map(post=>'<figure class="profile-post"><img src="'+safeText(post.photo_url)+'" alt="'+safeText(post.caption||'CLUFF photo')+'" loading="lazy">'+(post.caption?'<figcaption>'+safeText(post.caption)+'</figcaption>':'')+'</figure>').join('');
   $('#profilePostEmpty').hidden=posts.length>0;
 }
@@ -415,9 +445,50 @@ $('#photoPostForm').addEventListener('submit', async event => {
     const photoUrl=await uploadMemberImage(file,'post');
     const {error}=await supabase.from('profile_posts').insert({profile_id:currentUser.id,photo_url:photoUrl,caption:$('#photoPostCaption').value.trim(),is_public:true});
     if(error)throw error;
-    $('#photoPostForm').reset();await loadProfilePosts(currentUser.id);toast(language==='th'?'โพสต์รูปลงโปรไฟล์แล้ว':'Photo added to your profile');
+    $('#photoPostForm').reset();$('#photoPostPreview').classList.remove('show');$('#photoPostPreview').src='';await loadProfilePosts(currentUser.id);toast(language==='th'?'โพสต์รูปลงโปรไฟล์แล้ว':'Photo added to your profile');
   } catch(error) {console.error(error);toast(error.message||(language==='th'?'โพสต์รูปไม่สำเร็จ':'Could not post photo'));}
   finally {button.disabled=false;}
+});
+$('#photoPostFile').addEventListener('change',()=>{
+  const file=$('#photoPostFile').files?.[0],preview=$('#photoPostPreview');
+  if(postPhotoPreviewUrl)URL.revokeObjectURL(postPhotoPreviewUrl);postPhotoPreviewUrl=null;
+  if(!file){preview.classList.remove('show');preview.src='';return;}
+  try{validateImage(file);}catch(error){$('#photoPostFile').value='';preview.classList.remove('show');preview.src='';toast(error.message);return;}
+  postPhotoPreviewUrl=URL.createObjectURL(file);preview.src=postPhotoPreviewUrl;preview.classList.add('show');
+});
+$('#profilePostFeed').addEventListener('click',async event=>{
+  const button=event.target.closest('[data-action]');if(!button)return;
+  const article=button.closest('.social-post'),postId=article?.dataset.postId;if(!postId)return;
+  const action=button.dataset.action;
+  if(action==='react'){
+    if(!currentUser){toast(t('loginToReact'));openModal('login');return;}
+    const reaction=article.querySelector('[data-reaction-choice]').value;
+    const existing=postReactionsCache.find(row=>row.post_id===postId&&row.user_id===currentUser.id);
+    const result=existing?.reaction===reaction
+      ?await supabase.from('profile_post_reactions').delete().eq('post_id',postId).eq('user_id',currentUser.id)
+      :await supabase.from('profile_post_reactions').upsert({post_id:postId,user_id:currentUser.id,reaction,updated_at:new Date().toISOString()},{onConflict:'post_id,user_id'});
+    if(result.error){console.error(result.error);toast(result.error.message);return;}await loadProfilePosts(activeMemberProfileId);return;
+  }
+  if(action==='edit-post'){if(!currentUser||currentUser.id!==profilePostsCache.find(post=>post.id===postId)?.profile_id)return;const form=article.querySelector('.post-edit-form');form.hidden=false;form.querySelector('textarea').focus();return;}
+  if(action==='cancel-edit'){article.querySelector('.post-edit-form').hidden=true;return;}
+  if(action==='delete-post'){
+    if(!currentUser||currentUser.id!==profilePostsCache.find(post=>post.id===postId)?.profile_id)return;
+    if(!window.confirm(t('confirmDeletePost')))return;
+    const {error}=await supabase.from('profile_posts').delete().eq('id',postId).eq('profile_id',currentUser.id);if(error){toast(error.message);return;}await loadProfilePosts(activeMemberProfileId);toast(t('postDeleted'));return;
+  }
+  if(action==='delete-comment'){
+    const commentId=button.dataset.commentId;if(!currentUser||!commentId)return;if(!window.confirm(t('confirmDeleteComment')))return;
+    const {error}=await supabase.from('profile_post_comments').delete().eq('id',commentId).eq('user_id',currentUser.id);if(error){toast(error.message);return;}await loadProfilePosts(activeMemberProfileId);return;
+  }
+  if(action==='focus-comment'){article.querySelector('.comment-form input')?.focus();}
+});
+$('#profilePostFeed').addEventListener('submit',async event=>{
+  const editForm=event.target.closest('.post-edit-form'),commentForm=event.target.closest('.comment-form');
+  if(!editForm&&!commentForm)return;event.preventDefault();
+  if(!currentUser){toast(t('loginToComment'));openModal('login');return;}
+  if(editForm){const postId=editForm.dataset.postId,post=profilePostsCache.find(item=>item.id===postId);if(!post||post.profile_id!==currentUser.id)return;const caption=editForm.querySelector('textarea').value.trim(),photoFile=editForm.querySelector('input[type=file]').files?.[0];let photoUrl=post.photo_url;if(photoFile)photoUrl=await uploadMemberImage(photoFile,'post');const {error}=await supabase.from('profile_posts').update({caption,photo_url:photoUrl,updated_at:new Date().toISOString()}).eq('id',postId).eq('profile_id',currentUser.id);if(error){toast(error.message);return;}await loadProfilePosts(activeMemberProfileId);toast(t('postUpdated'));return;}
+  const postId=commentForm.dataset.postId,body=commentForm.querySelector('input').value.trim();if(!body)return;
+  const {error}=await supabase.from('profile_post_comments').insert({post_id:postId,user_id:currentUser.id,body});if(error){toast(error.message);return;}await loadProfilePosts(activeMemberProfileId);toast(t('commentAdded'));
 });
 $('#q').addEventListener('input', render);
 $('#area').addEventListener('change', render);
