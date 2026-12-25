@@ -21,6 +21,11 @@ let people = [];
 const $ = (selector) => document.querySelector(selector);
 const modal = $('#profileModal');
 const form = $('#profileForm');
+const memberCoverPicker = document.createElement('input');
+memberCoverPicker.type = 'file'; memberCoverPicker.id = 'memberCoverPicker'; memberCoverPicker.accept = 'image/jpeg,image/png,image/webp'; memberCoverPicker.className = 'photo-picker';
+const memberAvatarPicker = document.createElement('input');
+memberAvatarPicker.type = 'file'; memberAvatarPicker.id = 'memberAvatarPicker'; memberAvatarPicker.accept = 'image/jpeg,image/png,image/webp'; memberAvatarPicker.className = 'photo-picker';
+document.body.append(memberCoverPicker, memberAvatarPicker);
 let language = localStorage.getItem('cluff.language') || 'th';
 const copy = {
   th: {navDiscover:'ค้นพบ',navMembers:'สมาชิก',navAbout:'เกี่ยวกับคลับ',login:'เข้าสู่ระบบ',join:'เข้าร่วมคลับ',editProfile:'✦ แก้ไขโปรไฟล์',logout:'ออกจากระบบ',heroTitle:'พื้นที่ของคนที่<br><span>ชอบอะไรเหมือนกัน</span>',heroText:'พบผู้คนที่ชอบสิ่งเดียวกัน แลกเปลี่ยนความสนใจ และสร้างมิตรภาพในชุมชนที่เป็นมิตร',find:'ค้นหาสมาชิก&nbsp; →',realMembers:'สมาชิก',discover:'ค้นพบ',byInterest:'ตามความสนใจ',realProfiles:'โปรไฟล์จริง',fromMembers:'จากสมาชิก',searchPlaceholder:'ค้นหาชื่อ ความสนใจ หรือพื้นที่',allAreas:'ทุกพื้นที่',search:'ค้นหา',all:'✦ ทั้งหมด',music:'♫ ดนตรี',cafe:'☕ คาเฟ่',travel:'⌁ เดินทาง',fitness:'♧ ออกกำลังกาย',art:'✎ ศิลปะ',games:'⌘ เกม',meet:'สมาชิกน่าทำความรู้จัก',recommended:'โปรไฟล์แนะนำสำหรับคุณ',seeAll:'ดูทั้งหมด&nbsp; →',profileSettings:'✦ ตั้งค่าโปรไฟล์และช่องทางติดต่อ',empty:'ไม่พบสมาชิก ลองเปลี่ยนคำค้นหรือพื้นที่',aboutTitle:'เริ่มรู้จักกันได้ที่ CLUFF',aboutText:'แนะนำตัว แล้วมาร่วมสร้างชุมชนดี ๆ ไปด้วยกัน',signup:'สมัครสมาชิก',modalJoin:'เข้าร่วม CLUFF',modalLogin:'เข้าสู่ระบบ CLUFF',modalEdit:'แก้ไขโปรไฟล์',email:'อีเมล',password:'รหัสผ่าน',showPassword:'แสดงรหัสผ่าน',hidePassword:'ซ่อนรหัสผ่าน',displayName:'ชื่อที่แสดง',age:'อายุ',area:'พื้นที่',chooseArea:'เลือกพื้นที่',photo:'รูปโปรไฟล์',photoHelp:'เลือกรูป JPG, PNG หรือ WebP ไม่เกิน 5 MB',cover:'ภาพหน้าปก',coverHelp:'เลือกรูปหน้าปก JPG, PNG หรือ WebP ไม่เกิน 5 MB',bio:'แนะนำตัว',bioPlaceholder:'เล่าเกี่ยวกับตัวคุณ สิ่งที่ชอบ หรืออยากเจอเพื่อนแบบไหน',photoFeed:'รูปภาพของสมาชิก',photoFeedHint:'ภาพที่เจ้าของโปรไฟล์เลือกแชร์',addPhoto:'เพิ่มรูปลงในโปรไฟล์',postPhoto:'โพสต์รูป',emptyPosts:'ยังไม่มีรูปภาพในโปรไฟล์นี้',myPublic:'ดูหน้าโปรไฟล์ของฉัน',captionPlaceholder:'เขียนคำบรรยายสั้น ๆ',interests:'ความสนใจ (คั่นด้วยจุลภาค)',line:'LINE ID',whatsapp:'WhatsApp',contact:'แสดงช่องทางติดต่อในโปรไฟล์',contactHelp:'เปิดเพื่อให้สมาชิกเห็นช่องทางที่คุณกรอก',noteJoin:'สมัครบัญชีและยืนยันอีเมลก่อนตั้งค่าโปรไฟล์',noteLogin:'เข้าสู่ระบบด้วยบัญชี CLUFF ของคุณ',noteEdit:'ช่องทางติดต่อจะแสดงเมื่อคุณเปิดการแชร์',cancel:'ยกเลิก',save:'บันทึกโปรไฟล์',create:'สร้างบัญชี',footer:'© 2026 cluff. ชุมชนที่เติบโตไปด้วยกัน'},
@@ -182,6 +187,11 @@ async function showMemberProfile(profileId) {
   $('#memberProfileContacts').innerHTML=(line?'<a class="contact-link" href="'+line+'" target="_blank" rel="noopener noreferrer">LINE</a>':'')+(whatsapp?'<a class="contact-link" href="'+whatsapp+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'');
   const owner=!!currentUser&&currentUser.id===profile.id;
   $('#photoPostForm').hidden=!owner; $('#editCoverFromPage').hidden=!owner;
+  $('#editCoverFromPage').textContent='📷';
+  let avatarButton=$('#editAvatarFromPage'),avatar=$('#memberAvatar'),avatarWrap=avatar.parentElement;
+  if(!avatarWrap.classList.contains('member-avatar-wrap')){avatarWrap=document.createElement('div');avatarWrap.className='member-avatar-wrap';avatar.before(avatarWrap);avatarWrap.append(avatar);}
+  if(!avatarButton){avatarButton=document.createElement('button');avatarButton.id='editAvatarFromPage';avatarButton.type='button';avatarButton.className='avatar-edit';avatarButton.textContent='📷';avatarWrap.append(avatarButton);}
+  avatarButton.hidden=!owner;
   $('#memberProfileModal').classList.add('show'); $('#memberProfileModal').setAttribute('aria-hidden','false'); document.body.style.overflow='hidden';
   selectProfileTab('posts');
   await loadProfilePosts(profile.id);
@@ -351,7 +361,22 @@ $('#closeMemberProfile').onclick = closeMemberProfile;
 $('#profileTabPosts').onclick=()=>selectProfileTab('posts');
 $('#profileTabPhotos').onclick=()=>selectProfileTab('photos');
 $('#memberProfileModal').onclick = event => { if(event.target === $('#memberProfileModal')) closeMemberProfile(); };
-$('#editCoverFromPage').onclick = () => { closeMemberProfile(); openModal('edit'); };
+$('#editCoverFromPage').onclick = () => { if(currentUser?.id===activeMemberProfileId) memberCoverPicker.click(); };
+document.addEventListener('click',event=>{if(event.target?.id==='editAvatarFromPage'&&currentUser?.id===activeMemberProfileId)memberAvatarPicker.click();});
+async function saveMemberPhoto(file,field){
+  if(!currentUser||currentUser.id!==activeMemberProfileId)return;
+  try{
+    const url=await uploadMemberImage(file,field==='cover_url'?'cover':'avatar');
+    const {error}=await supabase.from('profiles').update({[field]:url}).eq('id',currentUser.id);
+    if(error)throw error;
+    currentUser.profile={...(currentUser.profile||{}),[field]:url};
+    if(field==='photo_url')$('#memberAvatar').src=url;else $('#memberCover').style.backgroundImage='url("'+url.replace(/["\\]/g,'')+'")';
+    await loadPeople();
+    toast(language==='th'?'รูปโปรไฟล์อัปเดตแล้ว':'Profile photo updated');
+  }catch(error){console.error(error);toast(error.message||(language==='th'?'เปลี่ยนรูปไม่สำเร็จ':'Could not update photo'));}
+}
+memberCoverPicker.addEventListener('change',()=>{const file=memberCoverPicker.files?.[0];memberCoverPicker.value='';if(file)void saveMemberPhoto(file,'cover_url');});
+memberAvatarPicker.addEventListener('change',()=>{const file=memberAvatarPicker.files?.[0];memberAvatarPicker.value='';if(file)void saveMemberPhoto(file,'photo_url');});
 $('#myProfileBtn').onclick = () => openModal('edit');
 $('#logoutBtn').onclick = async () => {
   const { error } = await supabase.auth.signOut();
