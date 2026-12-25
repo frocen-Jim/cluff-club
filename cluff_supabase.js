@@ -14,6 +14,33 @@ let people = [];
 const $ = (selector) => document.querySelector(selector);
 const modal = $('#profileModal');
 const form = $('#profileForm');
+let language = localStorage.getItem('cluff.language') || 'th';
+const copy = {
+  th: {navDiscover:'ค้นพบ',navMembers:'สมาชิก',navAbout:'เกี่ยวกับคลับ',login:'เข้าสู่ระบบ',join:'เข้าร่วมคลับ',editProfile:'✦ แก้ไขโปรไฟล์',logout:'ออกจากระบบ',heroTitle:'พื้นที่ของคนที่<br><span>ชอบอะไรเหมือนกัน</span>',heroText:'พบผู้คนที่ชอบสิ่งเดียวกัน แลกเปลี่ยนความสนใจ และสร้างมิตรภาพในชุมชนที่เป็นมิตร',find:'ค้นหาสมาชิก&nbsp; →',realMembers:'สมาชิก',discover:'ค้นพบ',byInterest:'ตามความสนใจ',realProfiles:'โปรไฟล์จริง',fromMembers:'จากสมาชิก',searchPlaceholder:'ค้นหาชื่อ ความสนใจ หรือพื้นที่',allAreas:'ทุกพื้นที่',search:'ค้นหา',all:'✦ ทั้งหมด',music:'♫ ดนตรี',cafe:'☕ คาเฟ่',travel:'⌁ เดินทาง',fitness:'♧ ออกกำลังกาย',art:'✎ ศิลปะ',games:'⌘ เกม',meet:'สมาชิกน่าทำความรู้จัก',recommended:'โปรไฟล์แนะนำสำหรับคุณ',seeAll:'ดูทั้งหมด&nbsp; →',profileSettings:'✦ ตั้งค่าโปรไฟล์และช่องทางติดต่อ',empty:'ไม่พบสมาชิก ลองเปลี่ยนคำค้นหรือพื้นที่',aboutTitle:'เริ่มรู้จักกันได้ที่ CLUFF',aboutText:'แนะนำตัว แล้วมาร่วมสร้างชุมชนดี ๆ ไปด้วยกัน',signup:'สมัครสมาชิก',modalJoin:'เข้าร่วม CLUFF',modalLogin:'เข้าสู่ระบบ CLUFF',modalEdit:'แก้ไขโปรไฟล์',email:'อีเมล',password:'รหัสผ่าน',displayName:'ชื่อที่แสดง',age:'อายุ',area:'พื้นที่',chooseArea:'เลือกพื้นที่',photo:'รูปโปรไฟล์',photoHelp:'เลือกรูป JPG, PNG หรือ WebP ไม่เกิน 5 MB',interests:'ความสนใจ (คั่นด้วยจุลภาค)',line:'LINE ID',whatsapp:'WhatsApp',contact:'แสดงช่องทางติดต่อในโปรไฟล์',contactHelp:'เปิดเพื่อให้สมาชิกเห็นช่องทางที่คุณกรอก',noteJoin:'สมัครบัญชีและยืนยันอีเมลก่อนตั้งค่าโปรไฟล์',noteLogin:'เข้าสู่ระบบด้วยบัญชี CLUFF ของคุณ',noteEdit:'ช่องทางติดต่อจะแสดงเมื่อคุณเปิดการแชร์',cancel:'ยกเลิก',save:'บันทึกโปรไฟล์',create:'สร้างบัญชี',footer:'© 2026 cluff. ชุมชนที่เติบโตไปด้วยกัน'},
+  en: {navDiscover:'Discover',navMembers:'Members',navAbout:'About',login:'Log in',join:'Join CLUFF',editProfile:'✦ Edit profile',logout:'Log out',heroTitle:'Meet people who<br><span>share your interests</span>',heroText:'Meet like-minded people, share interests, and make friends in a welcoming community.',find:'Explore members&nbsp; →',realMembers:'Members',discover:'Explore',byInterest:'By interest',realProfiles:'Real profiles',fromMembers:'from our community',searchPlaceholder:'Search name, interest, or area',allAreas:'All areas',search:'Search',all:'✦ All',music:'♫ Music',cafe:'☕ Cafés',travel:'⌁ Travel',fitness:'♧ Fitness',art:'✎ Art',games:'⌘ Games',meet:'People to meet',recommended:'Profiles picked for you',seeAll:'View all&nbsp; →',profileSettings:'✦ Profile and contact settings',empty:'No members found. Try another search or area.',aboutTitle:'Get to know each other on CLUFF',aboutText:'Introduce yourself and help build a welcoming community.',signup:'Create account',modalJoin:'Join CLUFF',modalLogin:'Log in to CLUFF',modalEdit:'Edit profile',email:'Email',password:'Password',displayName:'Display name',age:'Age',area:'Area',chooseArea:'Choose an area',photo:'Profile photo',photoHelp:'Choose JPG, PNG, or WebP up to 5 MB',interests:'Interests (separate with commas)',line:'LINE ID',whatsapp:'WhatsApp',contact:'Show contact options on profile',contactHelp:'Members can see the contact details you add',noteJoin:'Create an account and confirm your email before setting up your profile.',noteLogin:'Log in with your CLUFF account.',noteEdit:'Your contact details appear only when sharing is on.',cancel:'Cancel',save:'Save profile',create:'Create account',footer:'© 2026 cluff. A community growing together'}
+};
+const t = (key) => copy[language][key] || copy.th[key] || key;
+function applyLanguage() {
+  document.documentElement.lang = language;
+  $('#languageSelect').value = language;
+  const text = (selector, value) => { const node = $(selector); if (node) node.innerHTML = value; };
+  const placeholders = {'#q':'searchPlaceholder','#displayName':'displayName','#interests':'interests','#lineId':'line','#whatsapp':'whatsapp'};
+  for (const [selector,key] of Object.entries(placeholders)) { const node=$(selector); if(node) node.placeholder=t(key); }
+  const labels = {'nav a:nth-child(1)':'navDiscover','nav a:nth-child(2)':'navMembers','nav a:nth-child(3)':'navAbout','#loginBtn':'login','#joinBtn':'join','#editProfileBtn':'editProfile','#logoutBtn':'logout','.hero h1':'heroTitle','.hero p':'heroText','.hero>div>button':'find','.stats .stat:nth-child(1) small':'realMembers','.stats .stat:nth-child(2) strong':'discover','.stats .stat:nth-child(2) small':'byInterest','.stats .stat:nth-child(3) strong':'realProfiles','.stats .stat:nth-child(3) small':'fromMembers','#searchBtn':'search','#chips .chip:nth-child(1)':'all','#chips .chip:nth-child(2)':'music','#chips .chip:nth-child(3)':'cafe','#chips .chip:nth-child(4)':'travel','#chips .chip:nth-child(5)':'fitness','#chips .chip:nth-child(6)':'art','#chips .chip:nth-child(7)':'games','#profiles h2':'meet','#count':'recommended','.viewall':'seeAll','#myProfileBtn':'profileSettings','#empty':'empty','#about strong':'aboutTitle','#about div div':'aboutText','#joinAboutBtn':'signup','#accountEmailWrap label':'email','#passwordWrap label':'password','.field label[for="displayName"]':'displayName','.field label[for="age"]':'age','.field label[for="profileArea"]':'area','.field label[for="photoFile"]':'photo','.field label[for="interests"]':'interests','.field label[for="lineId"]':'line','.field label[for="whatsapp"]':'whatsapp','.toggle-copy strong':'contact','.toggle-copy small':'contactHelp','#cancelModal':'cancel','#submitProfile':'save','.footin div:first-child':'footer'};
+  for (const [selector,key] of Object.entries(labels)) text(selector,t(key));
+  $('#area option[value=""]').textContent=t('allAreas');
+  $('#profileArea option[value=""]').textContent=t('chooseArea');
+  const profileOptions=$('#profileArea').options;
+  if(profileOptions.length>=6){profileOptions[1].textContent=language==='th'?'กรุงเทพฯ':'Bangkok';profileOptions[2].textContent=language==='th'?'เชียงใหม่':'Chiang Mai';profileOptions[3].textContent=language==='th'?'ขอนแก่น':'Khon Kaen';profileOptions[4].textContent=language==='th'?'ภูเก็ต':'Phuket';profileOptions[5].textContent=language==='th'?'อื่น ๆ':'Other';}
+  const searchOptions=$('#area').options;
+  if(searchOptions.length>=5){searchOptions[1].textContent=language==='th'?'กรุงเทพฯ':'Bangkok';searchOptions[2].textContent=language==='th'?'เชียงใหม่':'Chiang Mai';searchOptions[3].textContent=language==='th'?'ขอนแก่น':'Khon Kaen';searchOptions[4].textContent=language==='th'?'ภูเก็ต':'Phuket';}
+  const help=$('.photo-upload small'); if(help) help.textContent=t('photoHelp');
+  const ageInput=$('#age'); if(ageInput) ageInput.placeholder=language==='th'?'18+':'18+';
+  const modalMode=form.dataset.mode;
+  if(modalMode){$('#modalTitle').textContent=modalMode==='login'?t('modalLogin'):modalMode==='edit'?t('modalEdit'):t('modalJoin');$('#submitProfile').textContent=modalMode==='login'?t('login'):modalMode==='join'?t('create'):t('save');$('#formNote').textContent=modalMode==='login'?t('noteLogin'):modalMode==='join'?t('noteJoin'):t('noteEdit');}
+  render();
+}
+$('#languageSelect').addEventListener('change', (event)=>{language=event.target.value;localStorage.setItem('cluff.language',language);applyLanguage();});
 
 function safeText(value) {
   return String(value ?? '').replace(/[&<>"']/g, (character) => ({
@@ -45,7 +72,7 @@ function openModal(mode) {
   form.reset();
   setPhotoPreview('');
   form.dataset.mode = mode;
-  $('#modalTitle').textContent = mode === 'login' ? 'เข้าสู่ระบบ CLUFF' : mode === 'edit' ? 'แก้ไขโปรไฟล์' : 'เข้าร่วม CLUFF';
+  $('#modalTitle').textContent = mode === 'login' ? t('modalLogin') : mode === 'edit' ? t('modalEdit') : t('modalJoin');
   $('#accountEmailWrap').style.display = mode === 'edit' ? 'none' : '';
   $('#passwordWrap').style.display = mode === 'edit' ? 'none' : '';
   form.querySelectorAll('.field').forEach((field) => {
@@ -55,12 +82,12 @@ function openModal(mode) {
   $('#email').required = mode !== 'edit';
   $('#password').required = mode !== 'edit';
   $('#password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
-  $('#submitProfile').textContent = mode === 'login' ? 'เข้าสู่ระบบ' : mode === 'join' ? 'สร้างบัญชี' : 'บันทึกโปรไฟล์';
+  $('#submitProfile').textContent = mode === 'login' ? t('login') : mode === 'join' ? t('create') : t('save');
   $('#formNote').textContent = mode === 'login'
-    ? 'เข้าสู่ระบบด้วยบัญชี CLUFF ของคุณ'
+    ? t('noteLogin')
     : mode === 'join'
-      ? 'สมัครบัญชีก่อน แล้วยืนยันอีเมล จากนั้นเข้าสู่ระบบเพื่อสร้างโปรไฟล์และอัปโหลดรูป'
-      : 'ข้อมูลติดต่อจะเปิดเผยเมื่อคุณเปิดสวิตช์แชร์เท่านั้น';
+      ? t('noteJoin')
+      : t('noteEdit');
 
   if (mode === 'edit' && currentUser) {
     const profile = currentUser.profile || {};
@@ -82,7 +109,7 @@ function openModal(mode) {
 
 function updateAccount() {
   const button = $('#loginBtn');
-  button.textContent = currentUser ? (currentUser.profile?.display_name || currentUser.email) : 'เข้าสู่ระบบ';
+  button.textContent = currentUser ? (currentUser.profile?.display_name || currentUser.email) : t('login');
   button.classList.toggle('profile-open', !!currentUser);
   $('#joinBtn').style.display = currentUser ? 'none' : '';
   $('#joinAboutBtn').style.display = currentUser ? 'none' : '';
@@ -102,16 +129,17 @@ function render() {
     const photo = profile.photo_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80';
     const line = profile.line_id ? 'https://line.me/ti/p/~' + encodeURIComponent(profile.line_id) : '';
     const whatsapp = profile.whatsapp ? 'https://wa.me/' + profile.whatsapp.replace(/\D/g, '') : '';
-    return '<article class="card"><div class="photo" style="background-image:url(&quot;' + safeText(photo) + '&quot;)"><span class="status"><i></i>สมาชิก</span></div>' +
-      '<div class="cardbody"><div class="name">' + safeText(profile.display_name) + '<span style="margin-left:auto;color:#c4c7d2;font-size:12px">' + (profile.age ? safeText(profile.age) + ' ปี' : '') + '</span></div>' +
-      '<div class="meta">⌖ ' + safeText(profile.area || 'ไม่ระบุพื้นที่') + '</div><div class="tags">' + (profile.interests || []).slice(0, 3).map((tag) => '<span class="tag">' + safeText(tag) + '</span>').join('') + '</div>' +
+    const areaNames = language==='en' ? {'กรุงเทพฯ':'Bangkok','เชียงใหม่':'Chiang Mai','ขอนแก่น':'Khon Kaen','ภูเก็ต':'Phuket'} : {};
+    return '<article class="card"><div class="photo" style="background-image:url(&quot;' + safeText(photo) + '&quot;)"><span class="status"><i></i>'+(language==='th'?'สมาชิก':'Member')+'</span></div>' +
+      '<div class="cardbody"><div class="name">' + safeText(profile.display_name) + '<span style="margin-left:auto;color:#c4c7d2;font-size:12px">' + (profile.age ? safeText(profile.age) + (language==='th'?' ปี':'') : '') + '</span></div>' +
+      '<div class="meta">⌖ ' + safeText(areaNames[profile.area] || profile.area || (language==='th'?'ไม่ระบุพื้นที่':'Area not set')) + '</div><div class="tags">' + (profile.interests || []).slice(0, 3).map((tag) => '<span class="tag">' + safeText(tag) + '</span>').join('') + '</div>' +
       '<div class="contact-actions"><a class="contact-link ' + (!line ? 'off' : '') + '" ' + (line ? 'href="' + line + '" target="_blank" rel="noopener noreferrer"' : 'aria-disabled="true"') + '>LINE</a>' +
       '<a class="contact-link ' + (!whatsapp ? 'off' : '') + '" ' + (whatsapp ? 'href="' + whatsapp + '" target="_blank" rel="noopener noreferrer"' : 'aria-disabled="true"') + '>WhatsApp</a></div></div></article>';
   }).join('');
   const memberStat = $('#memberStat');
   if (memberStat) memberStat.textContent = String(people.length);
   $('#empty').style.display = list.length ? 'none' : 'block';
-  $('#count').textContent = 'แสดง ' + list.length + ' โปรไฟล์สาธารณะ';
+  $('#count').textContent = language==='th' ? 'พบ '+list.length+' โปรไฟล์' : list.length+' profiles found';
 }
 
 async function loadPeople() {
@@ -266,6 +294,7 @@ $('#photoFile').addEventListener('change', () => {
 $('#q').addEventListener('input', render);
 $('#area').addEventListener('change', render);
 $('#searchBtn').onclick = render;
+applyLanguage();
 supabase.auth.onAuthStateChange((_event, session) => { void refreshSession(session?.user || null); });
 const { data: { session } } = await supabase.auth.getSession();
 await refreshSession(session?.user || null);
