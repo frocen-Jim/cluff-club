@@ -21,6 +21,9 @@ let people = [];
 const $ = (selector) => document.querySelector(selector);
 const modal = $('#profileModal');
 const form = $('#profileForm');
+const cameraIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3l1.4-2h7.2l1.4 2h3A1.5 1.5 0 0 1 21.5 9v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><circle cx="12" cy="13" r="3.4"/></svg>';
+const trashIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.8h6V7m3 0-.8 13H6.8L6 7m3.5 3.5v5.8m5-5.8v5.8"/></svg>';
+const defaultAvatar = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect width="160" height="160" rx="80" fill="#29251f"/><circle cx="80" cy="57" r="29" fill="#b9b1a4"/><path d="M25 146c5-31 27-48 55-48s50 17 55 48" fill="#b9b1a4"/></svg>');
 const memberCoverPicker = document.createElement('input');
 memberCoverPicker.type = 'file'; memberCoverPicker.id = 'memberCoverPicker'; memberCoverPicker.accept = 'image/jpeg,image/png,image/webp'; memberCoverPicker.className = 'photo-picker';
 const memberAvatarPicker = document.createElement('input');
@@ -34,8 +37,8 @@ const copy = {
 const t = (key) => copy[language][key] || copy.th[key] || key;
 Object.assign(copy.th,{photoFeed:'โพสต์ของสมาชิก',photoFeedHint:'เรื่องราวและภาพที่เจ้าของโปรไฟล์แชร์',addPhoto:'แชร์รูปลงในโปรไฟล์',postPhoto:'โพสต์ลงโปรไฟล์',emptyPosts:'ยังไม่มีโพสต์ในโปรไฟล์นี้',feedPosts:'โพสต์',feedPhotos:'รูปภาพ',captionPlaceholder:'เขียนข้อความหรือคำบรรยายสั้น ๆ'});
 Object.assign(copy.en,{photoFeed:'Member posts',photoFeedHint:'Stories and photos shared by the profile owner',addPhoto:'Share a photo on your profile',postPhoto:'Post to profile',emptyPosts:'No posts on this profile yet',feedPosts:'Posts',feedPhotos:'Photos',captionPlaceholder:'Write a note or a short caption'});
-Object.assign(copy.th,{pickPhoto:'▧ เลือกจากคลังรูป',editPhoto:'เปลี่ยนรูปโพสต์',reaction:'ปฏิกิริยา',like:'ถูกใจ',comments:'คอมเมนต์',commentPlaceholder:'เขียนคอมเมนต์...',sendComment:'ส่ง',editPost:'แก้ไข',deletePost:'ลบโพสต์',savePost:'บันทึก',cancelEdit:'ยกเลิก',noComments:'ยังไม่มีคอมเมนต์',deleteComment:'ลบคอมเมนต์',confirmDeletePost:'ลบโพสต์นี้ใช่ไหม? รูปและคอมเมนต์ของโพสต์จะถูกลบด้วย',confirmDeleteComment:'ลบคอมเมนต์นี้ใช่ไหม?',loginToReact:'เข้าสู่ระบบเพื่อแสดงปฏิกิริยา',loginToComment:'เข้าสู่ระบบเพื่อคอมเมนต์',postUpdated:'แก้ไขโพสต์แล้ว',postDeleted:'ลบโพสต์แล้ว',commentAdded:'เพิ่มคอมเมนต์แล้ว'});
-Object.assign(copy.en,{pickPhoto:'▧ Choose from photo library',editPhoto:'Change post photo',reaction:'Reaction',like:'Like',comments:'Comments',commentPlaceholder:'Write a comment...',sendComment:'Send',editPost:'Edit',deletePost:'Delete post',savePost:'Save',cancelEdit:'Cancel',noComments:'No comments yet',deleteComment:'Delete comment',confirmDeletePost:'Delete this post? Its photo and comments will also be deleted.',confirmDeleteComment:'Delete this comment?',loginToReact:'Log in to react',loginToComment:'Log in to comment',postUpdated:'Post updated',postDeleted:'Post deleted',commentAdded:'Comment added'});
+Object.assign(copy.th,{pickPhoto:'▧ เลือกจากคลังรูป',editPhoto:'เปลี่ยนรูปโพสต์',confirmRemovePhoto:'ลบรูปนี้ออกจากโปรไฟล์ใช่ไหม?',photoRemoved:'ลบรูปแล้ว',reaction:'ปฏิกิริยา',like:'ถูกใจ',comments:'คอมเมนต์',commentPlaceholder:'เขียนคอมเมนต์...',sendComment:'ส่ง',editPost:'แก้ไข',deletePost:'ลบโพสต์',savePost:'บันทึก',cancelEdit:'ยกเลิก',noComments:'ยังไม่มีคอมเมนต์',deleteComment:'ลบคอมเมนต์',confirmDeletePost:'ลบโพสต์นี้ใช่ไหม? รูปและคอมเมนต์ของโพสต์จะถูกลบด้วย',confirmDeleteComment:'ลบคอมเมนต์นี้ใช่ไหม?',loginToReact:'เข้าสู่ระบบเพื่อแสดงปฏิกิริยา',loginToComment:'เข้าสู่ระบบเพื่อคอมเมนต์',postUpdated:'แก้ไขโพสต์แล้ว',postDeleted:'ลบโพสต์แล้ว',commentAdded:'เพิ่มคอมเมนต์แล้ว'});
+Object.assign(copy.en,{pickPhoto:'▧ Choose from photo library',editPhoto:'Change post photo',confirmRemovePhoto:'Remove this photo from your profile?',photoRemoved:'Photo removed',reaction:'Reaction',like:'Like',comments:'Comments',commentPlaceholder:'Write a comment...',sendComment:'Send',editPost:'Edit',deletePost:'Delete post',savePost:'Save',cancelEdit:'Cancel',noComments:'No comments yet',deleteComment:'Delete comment',confirmDeletePost:'Delete this post? Its photo and comments will also be deleted.',confirmDeleteComment:'Delete this comment?',loginToReact:'Log in to react',loginToComment:'Log in to comment',postUpdated:'Post updated',postDeleted:'Post deleted',commentAdded:'Comment added'});
 function setPasswordVisibility(visible) {
   const password = $('#password');
   const toggle = $('#togglePassword');
@@ -179,7 +182,7 @@ async function showMemberProfile(profileId) {
   $('#memberProfileName').textContent=profile.display_name||'CLUFF';
   $('#memberProfileMeta').textContent=[profile.age?(profile.age+(language==='th'?' ปี':'')):'',names[profile.area]||profile.area||''].filter(Boolean).join(' · ');
   $('#memberBio').textContent=profile.bio||(language==='th'?'สมาชิกคนนี้ยังไม่ได้เพิ่มคำแนะนำตัว':'This member has not added a bio yet.');
-  $('#memberAvatar').src=profile.photo_url||'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80';
+  $('#memberAvatar').src=profile.photo_url||defaultAvatar;
   $('#memberCover').style.backgroundImage=profile.cover_url?'url("'+safeText(profile.cover_url)+'")':'';
   $('#memberProfileTags').innerHTML=(profile.interests||[]).map(tag=>'<span class="tag">'+safeText(tag)+'</span>').join('');
   const line=profile.line_id?'https://line.me/ti/p/~'+encodeURIComponent(profile.line_id):'';
@@ -187,11 +190,19 @@ async function showMemberProfile(profileId) {
   $('#memberProfileContacts').innerHTML=(line?'<a class="contact-link" href="'+line+'" target="_blank" rel="noopener noreferrer">LINE</a>':'')+(whatsapp?'<a class="contact-link" href="'+whatsapp+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'');
   const owner=!!currentUser&&currentUser.id===profile.id;
   $('#photoPostForm').hidden=!owner; $('#editCoverFromPage').hidden=!owner;
-  $('#editCoverFromPage').textContent='📷';
+  $('#editCoverFromPage').innerHTML=cameraIcon;
+  $('#editCoverFromPage').setAttribute('aria-label',language==='th'?'เปลี่ยนภาพหน้าปก':'Change cover photo');
+  let coverRemove=$('#removeCoverFromPage');
+  if(!coverRemove){coverRemove=document.createElement('button');coverRemove.id='removeCoverFromPage';coverRemove.type='button';coverRemove.className='photo-remove cover-remove';coverRemove.innerHTML=trashIcon;coverRemove.setAttribute('aria-label',language==='th'?'ลบภาพหน้าปก':'Remove cover photo');$('#memberCover').append(coverRemove);}
+  coverRemove.hidden=!owner||!profile.cover_url;
   let avatarButton=$('#editAvatarFromPage'),avatar=$('#memberAvatar'),avatarWrap=avatar.parentElement;
   if(!avatarWrap.classList.contains('member-avatar-wrap')){avatarWrap=document.createElement('div');avatarWrap.className='member-avatar-wrap';avatar.before(avatarWrap);avatarWrap.append(avatar);}
-  if(!avatarButton){avatarButton=document.createElement('button');avatarButton.id='editAvatarFromPage';avatarButton.type='button';avatarButton.className='avatar-edit';avatarButton.textContent='📷';avatarWrap.append(avatarButton);}
+  if(!avatarButton){avatarButton=document.createElement('button');avatarButton.id='editAvatarFromPage';avatarButton.type='button';avatarButton.className='avatar-edit';avatarWrap.append(avatarButton);}
+  avatarButton.innerHTML=cameraIcon;avatarButton.setAttribute('aria-label',language==='th'?'เปลี่ยนรูปโปรไฟล์':'Change profile photo');
   avatarButton.hidden=!owner;
+  let avatarRemove=$('#removeAvatarFromPage');
+  if(!avatarRemove){avatarRemove=document.createElement('button');avatarRemove.id='removeAvatarFromPage';avatarRemove.type='button';avatarRemove.className='photo-remove avatar-remove';avatarRemove.innerHTML=trashIcon;avatarRemove.setAttribute('aria-label',language==='th'?'ลบรูปโปรไฟล์':'Remove profile photo');avatarWrap.append(avatarRemove);}
+  avatarRemove.hidden=!owner||!profile.photo_url;
   $('#memberProfileModal').classList.add('show'); $('#memberProfileModal').setAttribute('aria-hidden','false'); document.body.style.overflow='hidden';
   selectProfileTab('posts');
   await loadProfilePosts(profile.id);
@@ -256,7 +267,7 @@ function render() {
   );
 
   $('#grid').innerHTML = list.map((profile) => {
-    const photo = profile.photo_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80';
+    const photo = profile.photo_url || defaultAvatar;
     const cover = profile.cover_url || photo;
     const profileLabel = language==='th'?'เปิดโปรไฟล์ของ ':'Open profile for ';
     const bio = profile.bio || '';
@@ -362,7 +373,7 @@ $('#profileTabPosts').onclick=()=>selectProfileTab('posts');
 $('#profileTabPhotos').onclick=()=>selectProfileTab('photos');
 $('#memberProfileModal').onclick = event => { if(event.target === $('#memberProfileModal')) closeMemberProfile(); };
 $('#editCoverFromPage').onclick = () => { if(currentUser?.id===activeMemberProfileId) memberCoverPicker.click(); };
-document.addEventListener('click',event=>{if(event.target?.id==='editAvatarFromPage'&&currentUser?.id===activeMemberProfileId)memberAvatarPicker.click();});
+document.addEventListener('click',event=>{const button=event.target.closest('button');if(!button||currentUser?.id!==activeMemberProfileId)return;if(button.id==='editAvatarFromPage')memberAvatarPicker.click();else if(button.id==='removeAvatarFromPage')void removeMemberPhoto('photo_url');else if(button.id==='removeCoverFromPage')void removeMemberPhoto('cover_url');});
 async function saveMemberPhoto(file,field){
   if(!currentUser||currentUser.id!==activeMemberProfileId)return;
   try{
@@ -372,11 +383,24 @@ async function saveMemberPhoto(file,field){
     currentUser.profile={...(currentUser.profile||{}),[field]:url};
     if(field==='photo_url')$('#memberAvatar').src=url;else $('#memberCover').style.backgroundImage='url("'+url.replace(/["\\]/g,'')+'")';
     await loadPeople();
+    await showMemberProfile(activeMemberProfileId);
     toast(language==='th'?'รูปโปรไฟล์อัปเดตแล้ว':'Profile photo updated');
   }catch(error){console.error(error);toast(error.message||(language==='th'?'เปลี่ยนรูปไม่สำเร็จ':'Could not update photo'));}
 }
 memberCoverPicker.addEventListener('change',()=>{const file=memberCoverPicker.files?.[0];memberCoverPicker.value='';if(file)void saveMemberPhoto(file,'cover_url');});
 memberAvatarPicker.addEventListener('change',()=>{const file=memberAvatarPicker.files?.[0];memberAvatarPicker.value='';if(file)void saveMemberPhoto(file,'photo_url');});
+async function removeMemberPhoto(field){
+  if(!currentUser||currentUser.id!==activeMemberProfileId||!window.confirm(t('confirmRemovePhoto')))return;
+  const oldUrl=currentUser.profile?.[field];
+  const {error}=await supabase.from('profiles').update({[field]:null}).eq('id',currentUser.id);
+  if(error){console.error(error);toast(error.message);return;}
+  currentUser.profile={...(currentUser.profile||{}),[field]:null};
+  if(field==='photo_url')$('#memberAvatar').src=defaultAvatar;else $('#memberCover').style.backgroundImage='';
+  await loadPeople();
+  if(oldUrl){try{const path=new URL(oldUrl).pathname.split('/public/'+PHOTO_BUCKET+'/')[1];if(path)await supabase.storage.from(PHOTO_BUCKET).remove([decodeURIComponent(path)]);}catch(error){console.warn('Could not remove old profile image file',error);}}
+  await showMemberProfile(activeMemberProfileId);
+  toast(t('photoRemoved'));
+}
 $('#myProfileBtn').onclick = () => openModal('edit');
 $('#logoutBtn').onclick = async () => {
   const { error } = await supabase.auth.signOut();
