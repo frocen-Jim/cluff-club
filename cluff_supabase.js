@@ -5,6 +5,8 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable__lP4PRFwpc5ko-fw9dT7OA_Tmfz7STT
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const PHOTO_BUCKET = 'cluff-profile-photos';
 let previewObjectUrl = null;
+let coverPreviewObjectUrl = null;
+let activeMemberProfileId = null;
 
 localStorage.removeItem('cluff.demo.users.v1');
 localStorage.removeItem('cluff.demo.session.v1');
@@ -16,8 +18,8 @@ const modal = $('#profileModal');
 const form = $('#profileForm');
 let language = localStorage.getItem('cluff.language') || 'th';
 const copy = {
-  th: {navDiscover:'ค้นพบ',navMembers:'สมาชิก',navAbout:'เกี่ยวกับคลับ',login:'เข้าสู่ระบบ',join:'เข้าร่วมคลับ',editProfile:'✦ แก้ไขโปรไฟล์',logout:'ออกจากระบบ',heroTitle:'พื้นที่ของคนที่<br><span>ชอบอะไรเหมือนกัน</span>',heroText:'พบผู้คนที่ชอบสิ่งเดียวกัน แลกเปลี่ยนความสนใจ และสร้างมิตรภาพในชุมชนที่เป็นมิตร',find:'ค้นหาสมาชิก&nbsp; →',realMembers:'สมาชิก',discover:'ค้นพบ',byInterest:'ตามความสนใจ',realProfiles:'โปรไฟล์จริง',fromMembers:'จากสมาชิก',searchPlaceholder:'ค้นหาชื่อ ความสนใจ หรือพื้นที่',allAreas:'ทุกพื้นที่',search:'ค้นหา',all:'✦ ทั้งหมด',music:'♫ ดนตรี',cafe:'☕ คาเฟ่',travel:'⌁ เดินทาง',fitness:'♧ ออกกำลังกาย',art:'✎ ศิลปะ',games:'⌘ เกม',meet:'สมาชิกน่าทำความรู้จัก',recommended:'โปรไฟล์แนะนำสำหรับคุณ',seeAll:'ดูทั้งหมด&nbsp; →',profileSettings:'✦ ตั้งค่าโปรไฟล์และช่องทางติดต่อ',empty:'ไม่พบสมาชิก ลองเปลี่ยนคำค้นหรือพื้นที่',aboutTitle:'เริ่มรู้จักกันได้ที่ CLUFF',aboutText:'แนะนำตัว แล้วมาร่วมสร้างชุมชนดี ๆ ไปด้วยกัน',signup:'สมัครสมาชิก',modalJoin:'เข้าร่วม CLUFF',modalLogin:'เข้าสู่ระบบ CLUFF',modalEdit:'แก้ไขโปรไฟล์',email:'อีเมล',password:'รหัสผ่าน',showPassword:'แสดงรหัสผ่าน',hidePassword:'ซ่อนรหัสผ่าน',displayName:'ชื่อที่แสดง',age:'อายุ',area:'พื้นที่',chooseArea:'เลือกพื้นที่',photo:'รูปโปรไฟล์',photoHelp:'เลือกรูป JPG, PNG หรือ WebP ไม่เกิน 5 MB',interests:'ความสนใจ (คั่นด้วยจุลภาค)',line:'LINE ID',whatsapp:'WhatsApp',contact:'แสดงช่องทางติดต่อในโปรไฟล์',contactHelp:'เปิดเพื่อให้สมาชิกเห็นช่องทางที่คุณกรอก',noteJoin:'สมัครบัญชีและยืนยันอีเมลก่อนตั้งค่าโปรไฟล์',noteLogin:'เข้าสู่ระบบด้วยบัญชี CLUFF ของคุณ',noteEdit:'ช่องทางติดต่อจะแสดงเมื่อคุณเปิดการแชร์',cancel:'ยกเลิก',save:'บันทึกโปรไฟล์',create:'สร้างบัญชี',footer:'© 2026 cluff. ชุมชนที่เติบโตไปด้วยกัน'},
-  en: {navDiscover:'Discover',navMembers:'Members',navAbout:'About',login:'Log in',join:'Join CLUFF',editProfile:'✦ Edit profile',logout:'Log out',heroTitle:'Meet people who<br><span>share your interests</span>',heroText:'Meet like-minded people, share interests, and make friends in a welcoming community.',find:'Explore members&nbsp; →',realMembers:'Members',discover:'Explore',byInterest:'By interest',realProfiles:'Real profiles',fromMembers:'from our community',searchPlaceholder:'Search name, interest, or area',allAreas:'All areas',search:'Search',all:'✦ All',music:'♫ Music',cafe:'☕ Cafés',travel:'⌁ Travel',fitness:'♧ Fitness',art:'✎ Art',games:'⌘ Games',meet:'People to meet',recommended:'Profiles picked for you',seeAll:'View all&nbsp; →',profileSettings:'✦ Profile and contact settings',empty:'No members found. Try another search or area.',aboutTitle:'Get to know each other on CLUFF',aboutText:'Introduce yourself and help build a welcoming community.',signup:'Create account',modalJoin:'Join CLUFF',modalLogin:'Log in to CLUFF',modalEdit:'Edit profile',email:'Email',password:'Password',showPassword:'Show password',hidePassword:'Hide password',displayName:'Display name',age:'Age',area:'Area',chooseArea:'Choose an area',photo:'Profile photo',photoHelp:'Choose JPG, PNG, or WebP up to 5 MB',interests:'Interests (separate with commas)',line:'LINE ID',whatsapp:'WhatsApp',contact:'Show contact options on profile',contactHelp:'Members can see the contact details you add',noteJoin:'Create an account and confirm your email before setting up your profile.',noteLogin:'Log in with your CLUFF account.',noteEdit:'Your contact details appear only when sharing is on.',cancel:'Cancel',save:'Save profile',create:'Create account',footer:'© 2026 cluff. A community growing together'}
+  th: {navDiscover:'ค้นพบ',navMembers:'สมาชิก',navAbout:'เกี่ยวกับคลับ',login:'เข้าสู่ระบบ',join:'เข้าร่วมคลับ',editProfile:'✦ แก้ไขโปรไฟล์',logout:'ออกจากระบบ',heroTitle:'พื้นที่ของคนที่<br><span>ชอบอะไรเหมือนกัน</span>',heroText:'พบผู้คนที่ชอบสิ่งเดียวกัน แลกเปลี่ยนความสนใจ และสร้างมิตรภาพในชุมชนที่เป็นมิตร',find:'ค้นหาสมาชิก&nbsp; →',realMembers:'สมาชิก',discover:'ค้นพบ',byInterest:'ตามความสนใจ',realProfiles:'โปรไฟล์จริง',fromMembers:'จากสมาชิก',searchPlaceholder:'ค้นหาชื่อ ความสนใจ หรือพื้นที่',allAreas:'ทุกพื้นที่',search:'ค้นหา',all:'✦ ทั้งหมด',music:'♫ ดนตรี',cafe:'☕ คาเฟ่',travel:'⌁ เดินทาง',fitness:'♧ ออกกำลังกาย',art:'✎ ศิลปะ',games:'⌘ เกม',meet:'สมาชิกน่าทำความรู้จัก',recommended:'โปรไฟล์แนะนำสำหรับคุณ',seeAll:'ดูทั้งหมด&nbsp; →',profileSettings:'✦ ตั้งค่าโปรไฟล์และช่องทางติดต่อ',empty:'ไม่พบสมาชิก ลองเปลี่ยนคำค้นหรือพื้นที่',aboutTitle:'เริ่มรู้จักกันได้ที่ CLUFF',aboutText:'แนะนำตัว แล้วมาร่วมสร้างชุมชนดี ๆ ไปด้วยกัน',signup:'สมัครสมาชิก',modalJoin:'เข้าร่วม CLUFF',modalLogin:'เข้าสู่ระบบ CLUFF',modalEdit:'แก้ไขโปรไฟล์',email:'อีเมล',password:'รหัสผ่าน',showPassword:'แสดงรหัสผ่าน',hidePassword:'ซ่อนรหัสผ่าน',displayName:'ชื่อที่แสดง',age:'อายุ',area:'พื้นที่',chooseArea:'เลือกพื้นที่',photo:'รูปโปรไฟล์',photoHelp:'เลือกรูป JPG, PNG หรือ WebP ไม่เกิน 5 MB',cover:'ภาพหน้าปก',coverHelp:'เลือกรูปหน้าปก JPG, PNG หรือ WebP ไม่เกิน 5 MB',bio:'แนะนำตัว',bioPlaceholder:'เล่าเกี่ยวกับตัวคุณ สิ่งที่ชอบ หรืออยากเจอเพื่อนแบบไหน',photoFeed:'รูปภาพของสมาชิก',photoFeedHint:'ภาพที่เจ้าของโปรไฟล์เลือกแชร์',addPhoto:'เพิ่มรูปลงในโปรไฟล์',postPhoto:'โพสต์รูป',emptyPosts:'ยังไม่มีรูปภาพในโปรไฟล์นี้',myPublic:'ดูหน้าโปรไฟล์ของฉัน',captionPlaceholder:'เขียนคำบรรยายสั้น ๆ',interests:'ความสนใจ (คั่นด้วยจุลภาค)',line:'LINE ID',whatsapp:'WhatsApp',contact:'แสดงช่องทางติดต่อในโปรไฟล์',contactHelp:'เปิดเพื่อให้สมาชิกเห็นช่องทางที่คุณกรอก',noteJoin:'สมัครบัญชีและยืนยันอีเมลก่อนตั้งค่าโปรไฟล์',noteLogin:'เข้าสู่ระบบด้วยบัญชี CLUFF ของคุณ',noteEdit:'ช่องทางติดต่อจะแสดงเมื่อคุณเปิดการแชร์',cancel:'ยกเลิก',save:'บันทึกโปรไฟล์',create:'สร้างบัญชี',footer:'© 2026 cluff. ชุมชนที่เติบโตไปด้วยกัน'},
+  en: {navDiscover:'Discover',navMembers:'Members',navAbout:'About',login:'Log in',join:'Join CLUFF',editProfile:'✦ Edit profile',logout:'Log out',heroTitle:'Meet people who<br><span>share your interests</span>',heroText:'Meet like-minded people, share interests, and make friends in a welcoming community.',find:'Explore members&nbsp; →',realMembers:'Members',discover:'Explore',byInterest:'By interest',realProfiles:'Real profiles',fromMembers:'from our community',searchPlaceholder:'Search name, interest, or area',allAreas:'All areas',search:'Search',all:'✦ All',music:'♫ Music',cafe:'☕ Cafés',travel:'⌁ Travel',fitness:'♧ Fitness',art:'✎ Art',games:'⌘ Games',meet:'People to meet',recommended:'Profiles picked for you',seeAll:'View all&nbsp; →',profileSettings:'✦ Profile and contact settings',empty:'No members found. Try another search or area.',aboutTitle:'Get to know each other on CLUFF',aboutText:'Introduce yourself and help build a welcoming community.',signup:'Create account',modalJoin:'Join CLUFF',modalLogin:'Log in to CLUFF',modalEdit:'Edit profile',email:'Email',password:'Password',showPassword:'Show password',hidePassword:'Hide password',displayName:'Display name',age:'Age',area:'Area',chooseArea:'Choose an area',photo:'Profile photo',photoHelp:'Choose JPG, PNG, or WebP up to 5 MB',cover:'Cover photo',coverHelp:'Choose a JPG, PNG, or WebP cover up to 5 MB',bio:'About me',bioPlaceholder:'Share a little about yourself, what you enjoy, or who you hope to meet',photoFeed:'Member photos',photoFeedHint:'Photos shared by the profile owner',addPhoto:'Add a photo to your profile',postPhoto:'Post photo',emptyPosts:'No photos on this profile yet',myPublic:'View my profile',captionPlaceholder:'Write a short caption',interests:'Interests (separate with commas)',line:'LINE ID',whatsapp:'WhatsApp',contact:'Show contact options on profile',contactHelp:'Members can see the contact details you add',noteJoin:'Create an account and confirm your email before setting up your profile.',noteLogin:'Log in with your CLUFF account.',noteEdit:'Your contact details appear only when sharing is on.',cancel:'Cancel',save:'Save profile',create:'Create account',footer:'© 2026 cluff. A community growing together'}
 };
 const t = (key) => copy[language][key] || copy.th[key] || key;
 function setPasswordVisibility(visible) {
@@ -37,9 +39,9 @@ function applyLanguage() {
   document.documentElement.lang = language;
   $('#languageSelect').value = language;
   const text = (selector, value) => { const node = $(selector); if (node) node.innerHTML = value; };
-  const placeholders = {'#q':'searchPlaceholder','#displayName':'displayName','#interests':'interests','#lineId':'line','#whatsapp':'whatsapp'};
+  const placeholders = {'#q':'searchPlaceholder','#displayName':'displayName','#interests':'interests','#lineId':'line','#whatsapp':'whatsapp','#bio':'bioPlaceholder','#photoPostCaption':'captionPlaceholder'};
   for (const [selector,key] of Object.entries(placeholders)) { const node=$(selector); if(node) node.placeholder=t(key); }
-  const labels = {'nav a:nth-child(1)':'navDiscover','nav a:nth-child(2)':'navMembers','nav a:nth-child(3)':'navAbout','#loginBtn':'login','#joinBtn':'join','#editProfileBtn':'editProfile','#logoutBtn':'logout','.hero h1':'heroTitle','.hero p':'heroText','.hero>div>button':'find','.stats .stat:nth-child(1) small':'realMembers','.stats .stat:nth-child(2) strong':'discover','.stats .stat:nth-child(2) small':'byInterest','.stats .stat:nth-child(3) strong':'realProfiles','.stats .stat:nth-child(3) small':'fromMembers','#searchBtn':'search','#chips .chip:nth-child(1)':'all','#chips .chip:nth-child(2)':'music','#chips .chip:nth-child(3)':'cafe','#chips .chip:nth-child(4)':'travel','#chips .chip:nth-child(5)':'fitness','#chips .chip:nth-child(6)':'art','#chips .chip:nth-child(7)':'games','#profiles h2':'meet','#count':'recommended','.viewall':'seeAll','#myProfileBtn':'profileSettings','#empty':'empty','#about strong':'aboutTitle','#about div div':'aboutText','#joinAboutBtn':'signup','#accountEmailWrap label':'email','#passwordWrap label':'password','.field label[for="displayName"]':'displayName','.field label[for="age"]':'age','.field label[for="profileArea"]':'area','.field label[for="photoFile"]':'photo','.field label[for="interests"]':'interests','.field label[for="lineId"]':'line','.field label[for="whatsapp"]':'whatsapp','.toggle-copy strong':'contact','.toggle-copy small':'contactHelp','#cancelModal':'cancel','#submitProfile':'save','.footin div:first-child':'footer'};
+  const labels = {'nav a:nth-child(1)':'navDiscover','nav a:nth-child(2)':'navMembers','nav a:nth-child(3)':'navAbout','#loginBtn':'login','#joinBtn':'join','#editProfileBtn':'editProfile','#logoutBtn':'logout','.hero h1':'heroTitle','.hero p':'heroText','.hero>div>button':'find','.stats .stat:nth-child(1) small':'realMembers','.stats .stat:nth-child(2) strong':'discover','.stats .stat:nth-child(2) small':'byInterest','.stats .stat:nth-child(3) strong':'realProfiles','.stats .stat:nth-child(3) small':'fromMembers','#searchBtn':'search','#chips .chip:nth-child(1)':'all','#chips .chip:nth-child(2)':'music','#chips .chip:nth-child(3)':'cafe','#chips .chip:nth-child(4)':'travel','#chips .chip:nth-child(5)':'fitness','#chips .chip:nth-child(6)':'art','#chips .chip:nth-child(7)':'games','#profiles h2':'meet','#count':'recommended','.viewall':'seeAll','#myProfileBtn':'profileSettings','#myPublicProfileBtn':'myPublic','#empty':'empty','#about strong':'aboutTitle','#about div div':'aboutText','#joinAboutBtn':'signup','#accountEmailWrap label':'email','#passwordWrap label':'password','.field label[for="displayName"]':'displayName','.field label[for="age"]':'age','.field label[for="profileArea"]':'area','.field label[for="photoFile"]':'photo','.field label[for="coverFile"]':'cover','.field label[for="bio"]':'bio','.field label[for="interests"]':'interests','.field label[for="lineId"]':'line','.field label[for="whatsapp"]':'whatsapp','.toggle-copy strong':'contact','.toggle-copy small':'contactHelp','#cancelModal':'cancel','#submitProfile':'save','.footin div:first-child':'footer'};
   for (const [selector,key] of Object.entries(labels)) text(selector,t(key));
   $('#area option[value=""]').textContent=t('allAreas');
   $('#profileArea option[value=""]').textContent=t('chooseArea');
@@ -47,7 +49,9 @@ function applyLanguage() {
   if(profileOptions.length>=6){profileOptions[1].textContent=language==='th'?'กรุงเทพฯ':'Bangkok';profileOptions[2].textContent=language==='th'?'เชียงใหม่':'Chiang Mai';profileOptions[3].textContent=language==='th'?'ขอนแก่น':'Khon Kaen';profileOptions[4].textContent=language==='th'?'ภูเก็ต':'Phuket';profileOptions[5].textContent=language==='th'?'อื่น ๆ':'Other';}
   const searchOptions=$('#area').options;
   if(searchOptions.length>=5){searchOptions[1].textContent=language==='th'?'กรุงเทพฯ':'Bangkok';searchOptions[2].textContent=language==='th'?'เชียงใหม่':'Chiang Mai';searchOptions[3].textContent=language==='th'?'ขอนแก่น':'Khon Kaen';searchOptions[4].textContent=language==='th'?'ภูเก็ต':'Phuket';}
-  const help=$('.photo-upload small'); if(help) help.textContent=t('photoHelp');
+  const help=$('#photoFile')?.closest('.photo-upload')?.querySelector('small'); if(help) help.textContent=t('photoHelp');
+  const coverHelp=$('#coverFile')?.closest('.photo-upload')?.querySelector('small'); if(coverHelp) coverHelp.textContent=t('coverHelp');
+  $('#photoFeedTitle').textContent=t('photoFeed'); $('#photoFeedHint').textContent=t('photoFeedHint'); $('#photoPostForm label').textContent=t('addPhoto'); $('#submitPhotoPost').textContent=t('postPhoto'); $('#profilePostEmpty').textContent=t('emptyPosts');
   const ageInput=$('#age'); if(ageInput) ageInput.placeholder=language==='th'?'18+':'18+';
   setPasswordVisibility($('#password').type === 'text');
   const modalMode=form.dataset.mode;
@@ -87,6 +91,12 @@ function setPhotoPreview(url, isObjectUrl = false) {
   image.style.display = url ? 'block' : 'none';
 }
 
+function setCoverPreview(url, isObjectUrl = false) {
+  if (coverPreviewObjectUrl) URL.revokeObjectURL(coverPreviewObjectUrl);
+  coverPreviewObjectUrl = isObjectUrl ? url : null;
+  const image = $('#coverPreview'); image.src = url || ''; image.style.display = url ? 'block' : 'none';
+}
+
 function closeModal() {
   modal.classList.remove('show');
   document.body.style.overflow = '';
@@ -96,6 +106,7 @@ function openModal(mode) {
   form.reset();
   setPasswordVisibility(false);
   setPhotoPreview('');
+  setCoverPreview('');
   form.dataset.mode = mode;
   $('#modalTitle').textContent = mode === 'login' ? t('modalLogin') : mode === 'edit' ? t('modalEdit') : t('modalJoin');
   $('#accountEmailWrap').style.display = mode === 'edit' ? 'none' : '';
@@ -123,6 +134,8 @@ function openModal(mode) {
     $('#age').value = profile.age || '';
     $('#profileArea').value = profile.area || '';
     setPhotoPreview(profile.photo_url || '');
+    setCoverPreview(profile.cover_url || '');
+    $('#bio').value = profile.bio || '';
     $('#interests').value = (profile.interests || []).join(', ');
     $('#lineId').value = contacts.line_id || '';
     $('#whatsapp').value = contacts.whatsapp || '';
@@ -143,6 +156,36 @@ function updateAccount() {
   $('#memberTools').classList.toggle('visible', !!currentUser);
 }
 
+async function showMemberProfile(profileId) {
+  activeMemberProfileId = profileId;
+  const {data: profile,error} = await supabase.from('member_directory').select('*').eq('id',profileId).maybeSingle();
+  if(error || !profile){toast(language==='th'?'เปิดโปรไฟล์ไม่สำเร็จ':'Could not open this profile');return;}
+  const names=language==='en'?{'กรุงเทพฯ':'Bangkok','เชียงใหม่':'Chiang Mai','ขอนแก่น':'Khon Kaen','ภูเก็ต':'Phuket'}:{};
+  $('#memberProfileName').textContent=profile.display_name||'CLUFF';
+  $('#memberProfileMeta').textContent=[profile.age?(profile.age+(language==='th'?' ปี':'')):'',names[profile.area]||profile.area||''].filter(Boolean).join(' · ');
+  $('#memberBio').textContent=profile.bio||(language==='th'?'สมาชิกคนนี้ยังไม่ได้เพิ่มคำแนะนำตัว':'This member has not added a bio yet.');
+  $('#memberAvatar').src=profile.photo_url||'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80';
+  $('#memberCover').style.backgroundImage=profile.cover_url?'url("'+safeText(profile.cover_url)+'")':'';
+  $('#memberProfileTags').innerHTML=(profile.interests||[]).map(tag=>'<span class="tag">'+safeText(tag)+'</span>').join('');
+  const line=profile.line_id?'https://line.me/ti/p/~'+encodeURIComponent(profile.line_id):'';
+  const whatsapp=profile.whatsapp?'https://wa.me/'+profile.whatsapp.replace(/\D/g,''):'';
+  $('#memberProfileContacts').innerHTML=(line?'<a class="contact-link" href="'+line+'" target="_blank" rel="noopener noreferrer">LINE</a>':'')+(whatsapp?'<a class="contact-link" href="'+whatsapp+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'');
+  const owner=!!currentUser&&currentUser.id===profile.id;
+  $('#photoPostForm').hidden=!owner; $('#editCoverFromPage').hidden=!owner;
+  $('#memberProfileModal').classList.add('show'); $('#memberProfileModal').setAttribute('aria-hidden','false'); document.body.style.overflow='hidden';
+  await loadProfilePosts(profile.id);
+}
+
+async function loadProfilePosts(profileId) {
+  const {data,error}=await supabase.from('profile_posts').select('id,photo_url,caption,created_at').eq('profile_id',profileId).order('created_at',{ascending:false});
+  if(error){console.error(error);toast(language==='th'?'โหลดรูปภาพไม่สำเร็จ':'Could not load photos');return;}
+  const posts=data||[];
+  $('#profilePostGrid').innerHTML=posts.map(post=>'<figure class="profile-post"><img src="'+safeText(post.photo_url)+'" alt="'+safeText(post.caption||'CLUFF photo')+'" loading="lazy">'+(post.caption?'<figcaption>'+safeText(post.caption)+'</figcaption>':'')+'</figure>').join('');
+  $('#profilePostEmpty').hidden=posts.length>0;
+}
+
+function closeMemberProfile(){ $('#memberProfileModal').classList.remove('show'); $('#memberProfileModal').setAttribute('aria-hidden','true'); document.body.style.overflow=''; activeMemberProfileId=null; }
+
 function render() {
   const query = $('#q').value.toLowerCase().trim();
   const area = $('#area').value;
@@ -154,12 +197,15 @@ function render() {
 
   $('#grid').innerHTML = list.map((profile) => {
     const photo = profile.photo_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80';
+    const cover = profile.cover_url || photo;
+    const profileLabel = language==='th'?'เปิดโปรไฟล์ของ ':'Open profile for ';
+    const bio = profile.bio || '';
     const line = profile.line_id ? 'https://line.me/ti/p/~' + encodeURIComponent(profile.line_id) : '';
     const whatsapp = profile.whatsapp ? 'https://wa.me/' + profile.whatsapp.replace(/\D/g, '') : '';
     const areaNames = language==='en' ? {'กรุงเทพฯ':'Bangkok','เชียงใหม่':'Chiang Mai','ขอนแก่น':'Khon Kaen','ภูเก็ต':'Phuket'} : {};
-    return '<article class="card"><div class="photo" style="background-image:url(&quot;' + safeText(photo) + '&quot;)"><span class="status"><i></i>'+(language==='th'?'สมาชิก':'Member')+'</span></div>' +
+    return '<article class="card" data-profile-id="' + safeText(profile.id) + '" tabindex="0" role="button" aria-label="' + safeText(profileLabel + profile.display_name) + '"><div class="photo" style="background-image:url(&quot;' + safeText(cover) + '&quot;)"><span class="status"><i></i>'+(language==='th'?'สมาชิก':'Member')+'</span><img class="photo-avatar" src="' + safeText(photo) + '" alt=""></div>' +
       '<div class="cardbody"><div class="name">' + safeText(profile.display_name) + '<span style="margin-left:auto;color:#c4c7d2;font-size:12px">' + (profile.age ? safeText(profile.age) + (language==='th'?' ปี':'') : '') + '</span></div>' +
-      '<div class="meta">⌖ ' + safeText(areaNames[profile.area] || profile.area || (language==='th'?'ไม่ระบุพื้นที่':'Area not set')) + '</div><div class="tags">' + (profile.interests || []).slice(0, 3).map((tag) => '<span class="tag">' + safeText(tag) + '</span>').join('') + '</div>' +
+      '<div class="meta">⌖ ' + safeText(areaNames[profile.area] || profile.area || (language==='th'?'ไม่ระบุพื้นที่':'Area not set')) + '</div>' + (bio ? '<div class="bio-snippet">' + safeText(bio) + '</div>' : '') + '<div class="tags">' + (profile.interests || []).slice(0, 3).map((tag) => '<span class="tag">' + safeText(tag) + '</span>').join('') + '</div>' +
       '<div class="contact-actions"><a class="contact-link ' + (!line ? 'off' : '') + '" ' + (line ? 'href="' + line + '" target="_blank" rel="noopener noreferrer"' : 'aria-disabled="true"') + '>LINE</a>' +
       '<a class="contact-link ' + (!whatsapp ? 'off' : '') + '" ' + (whatsapp ? 'href="' + whatsapp + '" target="_blank" rel="noopener noreferrer"' : 'aria-disabled="true"') + '>WhatsApp</a></div></div></article>';
   }).join('');
@@ -203,26 +249,33 @@ async function refreshSession(user) {
   await loadPeople();
 }
 
+function validateImage(file) {
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error(language==='th'?'กรุณาเลือกรูป JPG, PNG หรือ WebP':'Choose a JPG, PNG, or WebP image');
+  if(file.size>5*1024*1024) throw new Error(language==='th'?'รูปต้องมีขนาดไม่เกิน 5 MB':'Images must be 5 MB or smaller');
+}
+async function uploadMemberImage(file,prefix) {
+  validateImage(file);
+  const extension=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+  const path=currentUser.id+'/'+prefix+'-'+crypto.randomUUID()+'.'+extension;
+  const {error}=await supabase.storage.from(PHOTO_BUCKET).upload(path,file,{cacheControl:'3600',contentType:file.type,upsert:false});
+  if(error) throw error;
+  return supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
 async function saveProfile() {
   const age = $('#age').value ? Number($('#age').value) : null;
-  let photoUrl = currentUser.profile?.photo_url || null;
-  const file = $('#photoFile').files?.[0];
-  if (file) {
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-    if (!allowedTypes.includes(file.type)) throw new Error('กรุณาเลือกรูป JPG, PNG หรือ WebP');
-    if (file.size > 5 * 1024 * 1024) throw new Error('รูปต้องมีขนาดไม่เกิน 5 MB');
-    const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
-    const path = `${currentUser.id}/${crypto.randomUUID()}.${extension}`;
-    const { error: uploadError } = await supabase.storage.from(PHOTO_BUCKET).upload(path, file, { cacheControl: '3600', contentType: file.type, upsert: false });
-    if (uploadError) throw uploadError;
-    photoUrl = supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
-  }
+  let photoUrl=currentUser.profile?.photo_url||null, coverUrl=currentUser.profile?.cover_url||null;
+  const file=$('#photoFile').files?.[0], coverFile=$('#coverFile').files?.[0];
+  if(file) photoUrl=await uploadMemberImage(file,'avatar');
+  if(coverFile) coverUrl=await uploadMemberImage(coverFile,'cover');
   const { error } = await supabase.from('profiles').upsert({
     id: currentUser.id,
     display_name: $('#displayName').value.trim() || currentUser.email.split('@')[0],
     age,
     area: $('#profileArea').value || null,
     photo_url: photoUrl,
+    cover_url: coverUrl,
+    bio: $('#bio').value.trim(),
     interests: $('#interests').value.split(',').map((value) => value.trim()).filter(Boolean),
     is_public: true
   }, { onConflict: 'id' });
@@ -243,6 +296,10 @@ $('#joinBtn').onclick = () => openModal('join');
 $('#joinAboutBtn').onclick = () => openModal('join');
 $('#loginBtn').onclick = () => currentUser ? $('#accountMenu').classList.toggle('show') : openModal('login');
 $('#editProfileBtn').onclick = () => { $('#accountMenu').classList.remove('show'); openModal('edit'); };
+$('#myPublicProfileBtn').onclick = () => currentUser && showMemberProfile(currentUser.id);
+$('#closeMemberProfile').onclick = closeMemberProfile;
+$('#memberProfileModal').onclick = event => { if(event.target === $('#memberProfileModal')) closeMemberProfile(); };
+$('#editCoverFromPage').onclick = () => { closeMemberProfile(); openModal('edit'); };
 $('#myProfileBtn').onclick = () => openModal('edit');
 $('#logoutBtn').onclick = async () => {
   const { error } = await supabase.auth.signOut();
@@ -251,7 +308,9 @@ $('#logoutBtn').onclick = async () => {
 };
 ['closeModal', 'cancelModal'].forEach((id) => $('#' + id).onclick = closeModal);
 modal.onclick = (event) => { if (event.target === modal) closeModal(); };
-document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeModal(); });
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeModal(); closeMemberProfile(); } });
+$('#grid').addEventListener('click', event => { if(event.target.closest('a')) return; const card=event.target.closest('[data-profile-id]'); if(card) void showMemberProfile(card.dataset.profileId); });
+$('#grid').addEventListener('keydown', event => { if(event.key==='Enter'||event.key===' '){if(event.target.closest('a'))return;const card=event.target.closest('[data-profile-id]');if(card){event.preventDefault();void showMemberProfile(card.dataset.profileId);}} });
 
 form.onsubmit = async (event) => {
   event.preventDefault();
@@ -307,6 +366,12 @@ document.querySelectorAll('.chip').forEach((button) => button.onclick = () => {
   selected = button.dataset.tag;
   render();
 });
+$('#coverFile').addEventListener('change', () => {
+  const file=$('#coverFile').files?.[0];
+  if(!file) return setCoverPreview(currentUser?.profile?.cover_url||'');
+  try { validateImage(file); } catch(error) { $('#coverFile').value=''; setCoverPreview(currentUser?.profile?.cover_url||''); toast(error.message); return; }
+  setCoverPreview(URL.createObjectURL(file),true);
+});
 $('#photoFile').addEventListener('change', () => {
   const file = $('#photoFile').files?.[0];
   if (!file) return setPhotoPreview(currentUser?.profile?.photo_url || '');
@@ -317,6 +382,20 @@ $('#photoFile').addEventListener('change', () => {
     return;
   }
   setPhotoPreview(URL.createObjectURL(file), true);
+});
+$('#photoPostForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  if(!currentUser||currentUser.id!==activeMemberProfileId)return;
+  const file=$('#photoPostFile').files?.[0];
+  if(!file){toast(language==='th'?'เลือกรูปที่ต้องการโพสต์ก่อน':'Choose a photo to post');return;}
+  const button=$('#submitPhotoPost');button.disabled=true;
+  try {
+    const photoUrl=await uploadMemberImage(file,'post');
+    const {error}=await supabase.from('profile_posts').insert({profile_id:currentUser.id,photo_url:photoUrl,caption:$('#photoPostCaption').value.trim(),is_public:true});
+    if(error)throw error;
+    $('#photoPostForm').reset();await loadProfilePosts(currentUser.id);toast(language==='th'?'โพสต์รูปลงโปรไฟล์แล้ว':'Photo added to your profile');
+  } catch(error) {console.error(error);toast(error.message||(language==='th'?'โพสต์รูปไม่สำเร็จ':'Could not post photo'));}
+  finally {button.disabled=false;}
 });
 $('#q').addEventListener('input', render);
 $('#area').addEventListener('change', render);
