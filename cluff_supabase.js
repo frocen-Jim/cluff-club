@@ -55,7 +55,16 @@ function applyLanguage() {
   render();
 }
 $('#languageSelect').addEventListener('change', (event)=>{language=event.target.value;localStorage.setItem('cluff.language',language);applyLanguage();});
-$('#togglePassword').addEventListener('click',()=>setPasswordVisibility($('#password').type==='password'));
+let lastPasswordTouch = 0;
+$('#togglePassword').addEventListener('touchend',(event)=>{
+  event.preventDefault();
+  setPasswordVisibility($('#password').type==='password');
+  lastPasswordTouch = Date.now();
+},{passive:false});
+$('#togglePassword').addEventListener('click',()=>{
+  if(Date.now()-lastPasswordTouch<700)return;
+  setPasswordVisibility($('#password').type==='password');
+});
 
 function safeText(value) {
   return String(value ?? '').replace(/[&<>"']/g, (character) => ({
