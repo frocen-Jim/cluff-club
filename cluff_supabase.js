@@ -77,7 +77,9 @@ function openModal(mode) {
   $('#passwordWrap').style.display = mode === 'edit' ? 'none' : '';
   form.querySelectorAll('.field').forEach((field) => {
     const isAccountField = ['accountEmailWrap', 'passwordWrap'].includes(field.id);
-    field.style.display = mode === 'login' || (mode === 'join' && !isAccountField) ? 'none' : '';
+    field.style.display = isAccountField
+      ? (mode === 'edit' ? 'none' : '')
+      : (mode === 'edit' ? '' : 'none');
   });
   $('#email').required = mode !== 'edit';
   $('#password').required = mode !== 'edit';
