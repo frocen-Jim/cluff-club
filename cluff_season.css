@@ -1,0 +1,169 @@
+/* Seasonal palette shared by the site background, navigation and hero. */
+html[data-season] {
+  --season-bg-glow:#322516;
+  --season-bg-glow-2:#20170f;
+  --season-button-light:#ead39a;
+  --season-button-dark:#bc914b;
+  --season-hero-a:#1a160f;
+  --season-hero-b:#0d0c0d;
+  --season-hero-c:#21180f;
+  --season-halo:#d6b471;
+  --season-foil-dark:#aa783c;
+  --season-foil-light:#fff4d5;
+  --season-foil-mid:#e0bc79;
+  --season-particle:#f2dba8;
+}
+html[data-season="winter"] {
+  --bg:#0b0b0d;
+  --panel:#111114;
+  --panel2:#19191c;
+  --line:#363336;
+  --season-bg-glow:#222731;
+  --season-bg-glow-2:#261d15;
+  --season-hero-a:#1b1c20;
+  --season-hero-b:#101013;
+  --season-hero-c:#1f1b15;
+  --season-particle:#f5f2ed;
+}
+html[data-season="halloween"] {
+  --bg:#0d0813;
+  --panel:#1a1021;
+  --panel2:#271832;
+  --line:#53324b;
+  --muted:#c2a9bb;
+  --accent:#ffb268;
+  --season-bg-glow:#482045;
+  --season-bg-glow-2:#5b2814;
+  --season-button-light:#ffd197;
+  --season-button-dark:#e78741;
+  --season-hero-a:#32152e;
+  --season-hero-b:#140d20;
+  --season-hero-c:#402113;
+  --season-halo:#e69c69;
+  --season-foil-dark:#bd653c;
+  --season-foil-mid:#f5aa68;
+  --season-foil-light:#ffe5b5;
+  --season-particle:#ffc48a;
+}
+html[data-season="lunar-new-year"] {
+  --bg:#1b080a;
+  --panel:#260e12;
+  --panel2:#36151a;
+  --line:#6a3432;
+  --muted:#cdb4a8;
+  --accent:#f2c97b;
+  --season-bg-glow:#7c2629;
+  --season-bg-glow-2:#482015;
+  --season-button-light:#ffe1a0;
+  --season-button-dark:#d9a145;
+  --season-hero-a:#54131c;
+  --season-hero-b:#210e14;
+  --season-hero-c:#421416;
+  --season-halo:#f6c665;
+  --season-foil-dark:#c08d3e;
+  --season-foil-mid:#f3c36f;
+  --season-foil-light:#fff2c7;
+  --season-particle:#ffd88a;
+}
+html[data-season="lao-new-year"] {
+  --bg:#071716;
+  --panel:#102322;
+  --panel2:#173331;
+  --line:#2e5750;
+  --muted:#a8c9bf;
+  --accent:#9fe7d3;
+  --season-bg-glow:#195147;
+  --season-bg-glow-2:#16394b;
+  --season-button-light:#b6f0de;
+  --season-button-dark:#66baa6;
+  --season-hero-a:#1a504a;
+  --season-hero-b:#0e2528;
+  --season-hero-c:#15383d;
+  --season-halo:#a9e5d7;
+  --season-foil-dark:#68b7ac;
+  --season-foil-mid:#b3e3d3;
+  --season-foil-light:#fff6d4;
+  --season-particle:#baf3ec;
+}
+html[data-season="valentine"] {
+  --bg:#180b13;
+  --panel:#26121d;
+  --panel2:#371b2b;
+  --line:#613449;
+  --muted:#d1b1bd;
+  --accent:#f3b1c3;
+  --season-bg-glow:#692d47;
+  --season-bg-glow-2:#442139;
+  --season-button-light:#ffd5df;
+  --season-button-dark:#d995ad;
+  --season-hero-a:#462138;
+  --season-hero-b:#22101d;
+  --season-hero-c:#422232;
+  --season-halo:#f0b2c1;
+  --season-foil-dark:#c18095;
+  --season-foil-mid:#f3b9c8;
+  --season-foil-light:#ffefdf;
+  --season-particle:#f9bcca;
+}
+html[data-season] body {
+  background: radial-gradient(ellipse at 78% -10%,var(--season-bg-glow) 0,transparent 42%),radial-gradient(ellipse at 8% 62%,var(--season-bg-glow-2) 0,transparent 36%),var(--bg);
+  background-attachment: fixed;
+}
+html[data-season] body::before {background:radial-gradient(circle,color-mix(in srgb,var(--season-halo) 10%,transparent),transparent 68%);}
+html[data-season] .cluff-navigation {background:var(--panel);}
+html[data-season] .cluff-nav-popover {background:var(--panel2);}
+html[data-season] .bar,html[data-season] .card {background:linear-gradient(150deg,var(--panel2),var(--panel));border-color:var(--line);}
+html[data-season] .join {background:linear-gradient(135deg,var(--season-button-light),var(--season-button-dark));color:#1a1012;}
+html[data-season] #about {background:linear-gradient(110deg,var(--panel2),var(--panel)) !important;}
+html[data-season] .heroart.cluff-winter-hero {
+  border-color:var(--line);
+  background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--season-halo) 7%,transparent) 0%,transparent 67%),radial-gradient(ellipse at 97% 4%,color-mix(in srgb,var(--season-bg-glow) 45%,transparent),transparent 64%),linear-gradient(135deg,var(--season-hero-a),var(--season-hero-b) 55%,var(--season-hero-c));
+}
+html[data-season] .winter-center-light {background:radial-gradient(ellipse,color-mix(in srgb,var(--season-halo) 9%,transparent),transparent 70%);}
+html[data-season] .winter-orbit {border-color:color-mix(in srgb,var(--season-halo) 24%,transparent);box-shadow:0 0 26px color-mix(in srgb,var(--season-halo) 7%,transparent);}
+html[data-season] .winter-orbit::before {border-top-color:color-mix(in srgb,var(--season-foil-light) 70%,transparent);border-right-color:color-mix(in srgb,var(--season-halo) 42%,transparent);border-bottom-color:color-mix(in srgb,var(--season-halo) 22%,transparent);filter:drop-shadow(0 0 2px var(--season-halo));}
+html[data-season] .winter-orbit::after {border-color:color-mix(in srgb,var(--season-halo) 20%,transparent);}
+html[data-season] .winter-orbit-spark {background:var(--season-foil-light);box-shadow:0 0 4px 1px var(--season-halo);}
+html[data-season] .winter-logo-word {background-image:linear-gradient(108deg,var(--season-foil-dark),var(--season-foil-mid) 26%,var(--season-foil-light) 43%,var(--season-foil-dark) 55%,var(--season-foil-mid) 72%,var(--season-foil-dark));}
+html[data-season] .winter-logo-dot {color:var(--season-foil-light);}
+html[data-season] .winter-flake {color:var(--season-particle);background:var(--season-particle);box-shadow:0 0 7px color-mix(in srgb,var(--season-particle) 55%,transparent);}
+html[data-season] .winter-flake.crystal {background:none;box-shadow:none;text-shadow:0 0 7px color-mix(in srgb,var(--season-particle) 60%,transparent);}
+html[data-season="default"] .winter-flake,html[data-season="lunar-new-year"] .winter-flake,html[data-season="halloween"] .winter-flake {animation-name:season-spark-rise;}
+html[data-season="lao-new-year"] .winter-flake:not(.crystal) {border-radius:70% 30% 65% 35%;}
+html[data-season="valentine"] .winter-flake {animation-name:season-spark-rise;}
+
+/* Motifs are isolated behind the main logo, never blocking interaction. */
+.season-ornaments {position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;opacity:.56;}
+.season-ornaments > span {display:none;position:absolute;}
+html[data-season="halloween"] .season-ghost,
+html[data-season="halloween"] .season-bat,
+html[data-season="lunar-new-year"] .season-lantern,
+html[data-season="lao-new-year"] .season-water,
+html[data-season="valentine"] .season-heart {display:block;}
+.season-ghost {width:54px;height:76px;border-radius:48% 48% 22% 22%;background:linear-gradient(145deg,#d0c2efb5,#806dba2c);box-shadow:0 0 18px #ac8ae522;clip-path:polygon(0 0,100% 0,100% 100%,82% 89%,63% 100%,45% 89%,24% 100%,0 90%);animation:season-ghost-float 6s ease-in-out infinite;}
+.season-ghost::before {content:'';position:absolute;left:14px;top:25px;width:7px;height:10px;border-radius:50%;background:#392a50;box-shadow:18px 0 #392a50;}
+.season-ghost::after {content:'';position:absolute;left:24px;top:39px;width:7px;height:9px;border-radius:50%;background:#392a50;}
+.season-ghost.g1 {left:7%;top:16%;}
+.season-ghost.g2 {right:9%;top:48%;scale:.72;animation-delay:-2.8s;opacity:.68;}
+.season-bat {width:37px;height:18px;background:#ce94ce88;clip-path:polygon(0 0,25% 20%,39% 55%,45% 25%,50% 40%,55% 25%,61% 55%,75% 20%,100% 0,98% 70%,80% 55%,60% 88%,50% 66%,39% 88%,20% 55%,2% 70%);animation:season-bat 7s ease-in-out infinite;}
+.season-bat.b1{right:9%;top:14%;}.season-bat.b2{left:15%;top:61%;scale:.65;animation-delay:-3s;}
+.season-lantern {top:12px;width:44px;height:58px;border:1px solid #e0ac61a0;border-radius:42% 42% 45% 45%;background:repeating-linear-gradient(90deg,transparent 0,transparent 8px,#f0bc693d 9px,#f0bc693d 11px),linear-gradient(90deg,#9e252b,#df5950 49%,#8a1521);box-shadow:0 0 22px #f26c3849;transform-origin:center -45px;animation:season-lantern-swing 5s ease-in-out infinite;}
+.season-lantern::before {content:'';position:absolute;top:-44px;left:50%;width:1px;height:44px;background:#daae67;box-shadow:0 56px 0 0 #daae67;}
+.season-lantern::after {content:'';position:absolute;bottom:-22px;left:calc(50% - 3px);width:6px;height:22px;background:linear-gradient(#f8ce82 15%,#c84c38 17%,#e8a255 100%);box-shadow:0 -58px 0 6px #e3ba70;}
+.season-lantern.l1{left:12%;}.season-lantern.l2{right:12%;top:31px;scale:.78;animation-delay:-2.5s;}
+.season-water {width:28px;height:36px;border-radius:55% 45% 65% 35%;background:radial-gradient(circle at 28% 26%,#e8fff6db,#87d7bc70 30%,#2f9d9e30 80%);border:1px solid #a1e6d18c;transform:rotate(33deg);animation:season-ghost-float 5s ease-in-out infinite;}
+.season-water.w1{left:11%;top:26%;}.season-water.w2{right:10%;top:51%;scale:1.25;animation-delay:-2s;}
+.season-heart {color:#f6abc2;font-size:39px;font-weight:700;line-height:1;text-shadow:0 0 13px #eb8cab77;opacity:.42;animation:season-ghost-float 5s ease-in-out infinite;}
+.season-heart.h1{left:9%;top:20%;}.season-heart.h2{right:9%;top:53%;scale:.7;animation-delay:-2s;}
+@keyframes season-spark-rise {0% {opacity:0;transform:translate3d(0,410px,0) rotate(0deg);} 15%,85% {opacity:var(--opacity);} 100% {opacity:0;transform:translate3d(var(--drift),-25px,0) rotate(100deg);}}
+@keyframes season-ghost-float {0%,100% {translate:0 0;}50% {translate:1px -4px;}}
+@keyframes season-bat {0%,100% {transform:translateX(0) rotate(-5deg);}50% {transform:translateX(5px) rotate(5deg);}}
+@keyframes season-lantern-swing {0%,100% {transform:rotate(-3deg);}50% {transform:rotate(3deg);}}
+@media(max-width:680px) {
+  html[data-season] body {background-attachment:scroll;}
+  .season-ghost.g1{left:4%;scale:.8;}.season-ghost.g2{right:4%;scale:.6;}
+  .season-lantern.l1{left:8%;scale:.8;}.season-lantern.l2{right:8%;scale:.65;}
+  .season-water.w1{left:6%;scale:.85;}.season-water.w2{right:6%;scale:.85;}
+  .season-heart.h1{left:6%;scale:.8;}.season-heart.h2{right:6%;scale:.65;}
+}
+@media(prefers-reduced-motion:reduce) { .season-ornaments > span{animation:none!important;} html[data-season] .winter-flake{animation:none!important;} }

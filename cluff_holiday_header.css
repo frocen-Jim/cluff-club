@@ -1,0 +1,44 @@
+/* A discreet festive detail on the existing header, only during winter. */
+.cluff-santa-hat,.nav-winter-snow,.cluff-page-snow {display:none;}
+html[data-season="winter"] .top .brand {position:relative;display:inline-block;}
+html[data-season="winter"] .cluff-santa-hat {
+  display:block;position:absolute;left:-5px;top:-12px;width:27px;height:21px;transform:rotate(-16deg);
+  transform-origin:45% 90%;pointer-events:none;z-index:2;
+  animation:cluff-hat-rest 10s ease-in-out infinite;
+  filter:drop-shadow(0 2px 2px #0005);
+}
+.cluff-hat-cap {position:absolute;inset:0 2px 3px 2px;background:linear-gradient(125deg,#9e2732,#c64b4f 55%,#a52e39);clip-path:polygon(0 100%,9% 64%,24% 33%,46% 12%,63% 7%,84% 24%,100% 59%,81% 42%,71% 63%,83% 100%);}
+.cluff-hat-trim {position:absolute;left:0;right:4px;bottom:0;height:6px;border-radius:5px;background:linear-gradient(#fffaf1,#ded8ce);box-shadow:inset 0 -1px 1px #a7a29d4a;}
+.cluff-hat-pom {position:absolute;right:0;top:7px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fffdf6,#ded8ce);}
+html[data-season="winter"] .nav-winter-snow {display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;}
+html[data-season="winter"] .cluff-navigation .nav-row {position:relative;z-index:1;}
+html[data-season="winter"] .cluff-navigation {box-shadow:inset 0 1px #ebe3d010;}
+.nav-snow-speck {position:absolute;top:-9px;left:var(--x);height:var(--s);width:var(--s);border-radius:50%;background:#f8f1e5;opacity:0;box-shadow:0 0 4px #fff3d65e;animation:cluff-nav-snow var(--d) var(--delay) linear infinite;}
+.nav-snow-speck.frost {width:auto;height:auto;background:none;box-shadow:none;color:#fff1dc;font:400 var(--s)/1 system-ui,sans-serif;}
+@keyframes cluff-nav-snow {0% {transform:translate3d(0,-4px,0);opacity:0;}13%,80% {opacity:.24;}100% {transform:translate3d(9px,96px,0);opacity:0;}}
+@keyframes cluff-hat-rest {0%,100% {transform:rotate(-16deg);}50% {transform:rotate(-13deg);}}
+
+/* Full-page snowfall stays decorative and is never an interactive layer. */
+html[data-season="winter"] .cluff-page-snow {
+  display:block;position:fixed;inset:0;z-index:8;overflow:hidden;pointer-events:none;user-select:none;
+}
+.cluff-page-flake {
+  position:absolute;top:-20px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;
+  background:#f4f2ec;box-shadow:0 0 5px #f4f2ec55;opacity:0;
+  animation:cluff-page-fall var(--duration) var(--delay) linear infinite;
+}
+.cluff-page-flake.crystal {height:auto;width:auto;background:none;box-shadow:none;color:#f7efe0;font:400 var(--size)/1 system-ui,sans-serif;}
+@keyframes cluff-page-fall {
+  0% {transform:translate3d(0,-12px,0) rotate(0deg);opacity:0;}
+  12%,88% {opacity:var(--alpha);}
+  100% {transform:translate3d(var(--drift),calc(100vh + 40px),0) rotate(110deg);opacity:0;}
+}
+@media (max-width:680px) {
+  html[data-season="winter"] .cluff-santa-hat {left:-4px;top:-11px;scale:.88;}
+  .cluff-page-flake:nth-child(n+19) {display:none;}
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-season="winter"] .cluff-santa-hat,.nav-snow-speck {animation:none!important;}
+  .nav-snow-speck {top:var(--rest);opacity:.17;}
+  html[data-season="winter"] .cluff-page-snow {display:none!important;}
+}

@@ -50,7 +50,7 @@ select
   p.photo_url,
   p.interests,
   case when c.share_contacts then c.line_id else null end as line_id,
-  case when c.share_contacts then c.whatsapp else null end as whatsapp,
+  null::text as whatsapp, -- retired public contact channel
   p.cover_url,
   p.bio
 from public.profiles as p

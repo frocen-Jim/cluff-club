@@ -1,0 +1,14 @@
+/* Full-width desktop layout and Anuphan typography; mobile layout retained. */
+body { font-family: 'Anuphan', 'DM Sans', sans-serif; }
+button, input, select, textarea { font-family: inherit; }
+.hero h1, .hero h1 span { font-family: 'Anuphan', 'DM Sans', sans-serif; letter-spacing: normal; line-height: 1.35; }
+.hero h1 span { font-weight: 500; }
+.feed-heading h1 { letter-spacing: normal; line-height: 1.35; }
+@media (min-width: 901px) {
+  .wrap { width: 100%; max-width: none; padding-inline: clamp(28px, 3vw, 72px); }
+  #cluffFeedPage { max-width: none; }
+  .hero { gap: clamp(35px, 5vw, 100px); }
+  .hero p { max-width: 680px; }
+  .heroart { height: clamp(330px, 25vw, 500px); }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+}

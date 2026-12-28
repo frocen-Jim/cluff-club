@@ -1,0 +1,185 @@
+/* An original, animated winter identity for the CLUFF community. */
+.heroart.cluff-winter-hero {
+  isolation: isolate;
+  height: 344px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  border: 1px solid #ad8a4d65;
+  background:
+    radial-gradient(ellipse at 50% 39%, #6c50312b 0%, transparent 65%),
+    radial-gradient(ellipse at 95% 5%, #b9975a2a 0%, transparent 58%),
+    radial-gradient(ellipse at 0% 100%, #26343d30 0%, transparent 70%),
+    linear-gradient(135deg, #18140f, #0c0c0e 54%, #21180f);
+  box-shadow: 0 22px 60px #0006, inset 0 0 44px #bc92540c;
+}
+.heroart.cluff-winter-hero::before,
+.heroart.cluff-winter-hero::after { content: none; display: none; }
+.winter-center-light {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: min(84%, 330px);
+  height: 280px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #edc78322 0%, #bd8d4f12 34%, transparent 70%);
+  animation: winter-light 12s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.winter-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 1;
+  pointer-events: none;
+}
+.winter-flake {
+  position: absolute;
+  top: -24px;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  color: #f5f1e9;
+  background: #f2e8d9;
+  box-shadow: 0 0 6px #fbf2d96b;
+  opacity: 0;
+  animation: winter-fall var(--duration) var(--delay) linear infinite;
+}
+.winter-flake.crystal {
+  width: auto;
+  height: auto;
+  font: 400 var(--size)/1 system-ui, sans-serif;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: 0 0 7px #fff4d46b;
+}
+.winter-emblem {
+  position: absolute;
+  z-index: 2;
+  top: 43%;
+  left: 50%;
+  width: min(90%, 330px);
+  height: 216px;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: winter-float 11s ease-in-out infinite;
+}
+.winter-orbit {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid #d6b47144;
+  background: radial-gradient(circle at center, transparent 53%, #e6c6820a 70%, transparent 72%);
+  box-shadow: 0 0 28px #e2b96810, inset 0 0 17px #d6b4710c;
+}
+.winter-orbit::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  border-top-color: #f6dfac;
+  border-right-color: #ca995c69;
+  border-bottom-color: #e6bd7759;
+  filter: drop-shadow(0 0 4px #e2b76d9e);
+  animation: winter-orbit 42s linear infinite;
+}
+.winter-orbit::after {
+  content: '';
+  position: absolute;
+  inset: 13px;
+  border-radius: 50%;
+  display: none;
+}
+.winter-orbit-spark {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #fff1cc;
+  border-radius: 50%;
+  box-shadow: 0 0 5px 1px #fedf9170;
+  top: 50%;
+  left: 50%;
+  animation: winter-spark 42s linear infinite;
+}
+.winter-logo {
+  z-index: 1;
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(46px, 5.5vw, 65px);
+  line-height: 1.02;
+  font-weight: 800;
+  font-style: normal;
+  white-space: nowrap;
+  letter-spacing: .035em;
+  filter: drop-shadow(0 6px 12px #000b);
+  color: #e0bb73;
+}
+.winter-logo-word {
+  background: linear-gradient(105deg,#aa783c 0%,#e0bc79 26%,#fff4d5 43%,#bc8b45 55%,#e9c98b 72%,#aa783c 100%);
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: winter-foil 16s ease-in-out infinite;
+}
+.winter-logo-dot { color: #f4dca3; font-family: 'DM Sans', sans-serif; font-size: .66em; }
+.winter-caption {
+  position: absolute;
+  z-index: 3;
+  left: 26px;
+  right: 26px;
+  bottom: 24px;
+  padding-top: 12px;
+  text-align: center;
+  color: #f8f3e8;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-shadow: 0 3px 9px #000b;
+}
+.winter-caption small { display: block; margin-top: 5px; color: #c6bdab; font-size: 13px; font-weight: 400; }
+@keyframes winter-light { from { opacity: .75; } to { opacity: .93; } }
+@keyframes winter-float { 0%,100% { transform: translate(-50%, -50%); } 50% { transform: translate(-50%, calc(-50% - 3px)); } }
+@keyframes winter-orbit { to { transform: rotate(1turn); } }
+@keyframes winter-spark { from { transform: translate(-50%, -50%) rotate(0deg) translateX(112px); } to { transform: translate(-50%, -50%) rotate(360deg) translateX(112px); } }
+@keyframes winter-foil { 0%,100% { background-position: 95% 50%; } 50% { background-position: 5% 50%; } }
+@keyframes winter-fall {
+  0% { opacity: 0; transform: translate3d(0,-20px,0) rotate(0deg); }
+  11% { opacity: var(--opacity); }
+  85% { opacity: var(--opacity); }
+  100% { opacity: 0; transform: translate3d(var(--drift),400px,0) rotate(160deg); }
+}
+@media (max-width: 900px) {
+  .heroart.cluff-winter-hero { height: 312px; }
+  .winter-emblem { transform: translate(-50%, -50%); }
+  .winter-orbit { scale: .88; }
+}
+@media (max-width: 680px) {
+  .heroart.cluff-winter-hero { height: 282px; margin-top: 24px; border-radius: 23px; }
+  .winter-emblem { top: 44%; height: 200px; }
+  .winter-orbit { scale: .80; }
+  .winter-logo { font-size: clamp(43px, 11vw, 59px); }
+  .winter-caption { bottom: 20px; font-size: 17px; }
+  .winter-caption small { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-center-light, .winter-emblem, .winter-orbit::before, .winter-orbit::after, .winter-orbit-spark, .winter-logo-word, .winter-flake { animation: none !important; }
+  .winter-orbit-spark { transform: translate(-50%, -50%) translateX(112px); }
+  .winter-flake { top: var(--rest); opacity: var(--opacity); }
+}

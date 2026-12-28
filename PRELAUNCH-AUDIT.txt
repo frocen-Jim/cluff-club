@@ -1,0 +1,4 @@
+CLUFF Beta 3 — prelaunch patch, not production approved
+Verified: Node syntax, four existing mock smoke tests, local HTML asset references.
+Changes: reject null/NaN/infinite video metadata and null kind/path; require published profile for post insert/update. Existing Beta 3 installations: back up staging DB, then apply cluff_prelaunch_patch.sql; SQL not executed or verified against a live database here.
+Remaining blockers: actual Supabase auth/RLS/storage tests with separate users, server-side media inspection (client metadata is not trustworthy), abuse/rate limits, moderation and blocking, privacy/consent, mobile browser tests, backups, payment integration. Moments remains in Member Studio. Do not accept real payments. No GitHub deployment performed.

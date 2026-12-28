@@ -1,0 +1,59 @@
+/* An original CLUFF promotion interface; scoped to avoid changing the member/feed layout. */
+.promo-nav{display:inline-flex;align-items:center;gap:7px;border:1px solid #b9934655;background:#d9b76d0e;color:#e8c77c;border-radius:9px;min-height:39px;padding:7px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.promo-nav svg{width:17px;height:17px;flex:none}
+.promo-nav:hover{background:#d9b76d20;color:#ffe3a7}
+[data-promo-open]:focus-visible,.promo-dialog button:focus-visible{outline:2px solid #f2ce80;outline-offset:3px}
+.promo-dialog{--pg:#d8b36a;--pm:#b5aea1;--pline:#373027;color:#f8f4ec;background:#161411;margin:auto;width:min(1050px,calc(100% - 28px));max-width:none;max-height:calc(100dvh - 32px);padding:0;border:1px solid #4f412c;border-radius:24px;box-shadow:0 35px 120px #000b;overflow:auto;font:inherit;scrollbar-color:#55472e #1c1915}
+.promo-dialog::backdrop{background:#060505c9;backdrop-filter:blur(7px)}
+.promo-dialog[open]{animation:promo-in .23s ease-out}
+@keyframes promo-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.promo-inner{padding:28px 34px 32px}
+.promo-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid var(--pline)}
+.promo-brand{font-size:25px;font-weight:800;letter-spacing:-1.2px;color:#f9f4e7}.promo-brand b{color:var(--pg)}
+.promo-close{width:38px;height:38px;background:#ffffff09;color:#f8f4ec;border:1px solid #ffffff19;border-radius:50%;font-family:inherit;font-size:23px;cursor:pointer}
+.promo-intro{padding:28px 0 20px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.promo-intro h2{margin:0 0 8px;font-size:clamp(25px,4vw,38px);line-height:1.18;letter-spacing:-.035em;font-weight:740}
+.promo-intro p,.promo-muted{color:var(--pm);font-size:13px;line-height:1.7;margin:0}
+.promo-kicker{color:var(--pg);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin:0 0 8px}
+.promo-pill{display:inline-flex;gap:6px;align-items:center;border:1px solid #55462d;border-radius:24px;padding:7px 11px;color:#e5c78e;font-size:12px;white-space:nowrap}
+.promo-tabs{display:flex;gap:20px;border-bottom:1px solid var(--pline);margin-bottom:20px}
+.promo-tabs button{border:0;border-bottom:2px solid transparent;padding:10px 0 13px;background:none;color:var(--pm);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.promo-tabs button[aria-selected=true]{color:var(--pg);border-bottom-color:var(--pg)}
+.promo-notice{font-size:13px;line-height:1.55;color:#e9ce98;background:#d9b76d0c;border:1px solid #d9b76d29;border-radius:10px;padding:10px 13px;margin:0 0 16px}
+.promo-notice:empty{display:none}
+.promo-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.promo-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:20px 19px;border:1px solid #3c3936;border-radius:16px;background:linear-gradient(155deg,#24211e,#191714);--tier:#c9b299}
+.promo-card[data-tier=premium]{--tier:#c6d3df;background:linear-gradient(155deg,#242a30,#1a1b1e);border-color:#535d68}
+.promo-card[data-tier=elite]{--tier:#f5cd80;background:linear-gradient(155deg,#3b2d18,#211b13 62%);border-color:#ba8d46;box-shadow:0 0 24px #e2b76b12}
+.promo-card-top{display:flex;align-items:center;gap:10px}
+.promo-tier-icon{color:var(--tier);border:1px solid currentColor;border-radius:12px;padding:8px;width:43px;height:43px;display:grid;place-items:center;background:#ffffff08;flex:none}
+.promo-tier-icon svg{width:24px;height:24px}
+.promo-card h3{margin:0;font-size:20px;letter-spacing:.035em;color:var(--tier)}
+.promo-card-desc{font-size:12px;line-height:1.6;color:#c1b8ab;margin:6px 0 0;min-height:38px}
+.promo-features{margin:15px 0 17px;padding:13px 0;list-style:none;border-top:1px solid #ffffff13;border-bottom:1px solid #ffffff13;display:grid;gap:10px}
+.promo-features li{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#e4dfd6;line-height:1.5}
+.promo-features svg{width:15px;height:15px;color:var(--tier);flex:none;margin-top:2px}
+.promo-options{display:grid;gap:7px;margin-bottom:15px}
+.promo-option{display:flex;align-items:center;gap:8px;cursor:pointer;background:#0c0b0a33;border:1px solid #ffffff16;border-radius:9px;padding:10px 9px;min-height:42px;font-size:13px}
+.promo-option:has(input:checked){border-color:var(--tier);background:#ffffff07}
+.promo-option input{appearance:auto;width:15px;height:15px;margin:0;accent-color:var(--tier);flex:none}
+.promo-option strong{margin-left:auto;color:var(--tier);font-size:13px;white-space:nowrap}
+.promo-submit,.promo-confirm{display:block;width:100%;border:0;border-radius:9px;padding:12px;background:var(--tier,#e0bc73);color:#17120c;font:inherit;font-size:13px;font-weight:800;cursor:pointer;margin-top:auto;min-height:44px}
+.promo-submit:disabled,.promo-confirm:disabled{opacity:.45;cursor:not-allowed}
+.promo-order{border:1px solid #ffffff16;background:#ffffff04;border-radius:12px;padding:13px;margin-bottom:9px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.promo-order b{font-size:14px}.promo-order small{display:block;color:var(--pm);margin-top:4px}
+.promo-order-status{font-size:12px;color:#edd09b}.promo-cancel{border:1px solid #ffffff23;border-radius:8px;background:transparent;color:#f3eee5;padding:8px 10px;cursor:pointer;font:inherit;font-size:12px}
+.promo-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:16px 0;color:#e9ddc5;border-top:1px solid var(--pline);border-bottom:1px solid var(--pline);margin:16px 0}
+.promo-summary strong{text-align:right;color:#f0cd89}.promo-actions{display:flex;gap:10px}.promo-actions button{flex:1}
+.promo-dialog [hidden]{display:none!important}
+.promo-footer{font-size:12px;line-height:1.7;color:var(--pm);margin:18px 0 0;text-align:center}
+.cluff-profile-badges .promo-paid-label{padding:4px 7px;background:#1c1710e8;color:#f0c577;border:1px solid #d3a54d75;border-radius:10px;font-size:10px;white-space:nowrap}
+.cluff-badge.boost[data-tier=elite]{color:#ffd583}.cluff-badge.boost[data-tier=premium]{color:#d1e1ef}
+@media(max-width:760px){.promo-inner{padding:20px 18px 24px}.promo-cards{grid-template-columns:1fr}.promo-card{padding:17px}.promo-card-desc{min-height:0}.promo-intro{align-items:flex-start;flex-direction:column;gap:10px;padding:20px 0 15px}.promo-dialog{width:calc(100% - 20px);max-height:calc(100dvh - 20px);border-radius:17px}.promo-pill{white-space:normal}.promo-nav{font-size:13px;min-height:37px;padding:6px 9px}.promo-features{gap:7px}.promo-options{gap:6px}}
+@media(prefers-reduced-motion:reduce){.promo-dialog[open]{animation:none}}
+.cluff-profile-badges{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 85px)}
+.cluff-profile-badges .promo-paid-label{order:3;flex-basis:auto;text-align:center}
+.account-menu [data-promo-open]{display:flex;align-items:center;gap:8px}
+.account-menu [data-promo-open] svg{width:17px;height:17px}
+#memberProfileBadges .cluff-profile-badges{position:static;max-width:100%;justify-content:flex-start;flex-wrap:wrap;margin:8px 0}
+#memberProfileBadges .promo-paid-label{order:0}

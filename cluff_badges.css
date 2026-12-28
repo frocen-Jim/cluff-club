@@ -1,0 +1,4 @@
+.cluff-profile-badges{position:absolute;top:12px;right:12px;z-index:3;display:flex;gap:6px;align-items:center}
+.cluff-badge{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#17171de8;border:1px solid currentColor;box-shadow:0 3px 12px #0006}
+.cluff-badge svg{width:19px;height:19px}
+.cluff-badge.boost{color:#f4c46b}.cluff-badge.verified{color:#78baff}
