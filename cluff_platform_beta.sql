@@ -55,7 +55,7 @@ create table if not exists public.cluff_hub_plans(
  tier text not null, days int not null check(days between 1 and 365),
  cost bigint not null check(cost>0), member_limit int, enabled boolean not null default true,
  check((service='promotion' and tier in ('boost','plus','premium','elite') and member_limit is null)
- or (service='agency' and tier in ('standard','premium','elite') and member_limit between 1 and 500))
+ or (service='agency' and tier in ('starter','plus','standard','premium','elite') and member_limit is null))
 );
 -- Integer satang of TEST credits only. These are not customer funds.
 insert into public.cluff_hub_plans(id,service,tier,days,cost,member_limit) values
@@ -63,7 +63,7 @@ insert into public.cluff_hub_plans(id,service,tier,days,cost,member_limit) value
  ('plus-7','promotion','plus',7,39900,null),('plus-14','promotion','plus',14,74900,null),('plus-28','promotion','plus',28,139900,null),
  ('premium-7','promotion','premium',7,79900,null),('premium-14','promotion','premium',14,149900,null),('premium-28','promotion','premium',28,279900,null),
  ('elite-7','promotion','elite',7,129900,null),('elite-14','promotion','elite',14,244900,null),('elite-28','promotion','elite',28,459900,null),
- ('agency-standard','agency','standard',30,49900,20),('agency-premium','agency','premium',30,99900,50),('agency-elite','agency','elite',30,199900,150)
+ ('agency-starter','agency','starter',7,14900,null),('agency-plus','agency','plus',15,29900,null),('agency-standard','agency','standard',30,49900,null),('agency-premium','agency','premium',60,99900,null),('agency-elite','agency','elite',90,199900,null)
 on conflict(id) do nothing;
 create table if not exists public.cluff_hub_wallets(
  profile_id uuid primary key references public.profiles(id) on delete cascade,
@@ -89,8 +89,8 @@ create table if not exists public.cluff_hub_agencies(
  id uuid primary key default gen_random_uuid(), owner_id uuid not null references public.profiles(id) on delete cascade,
  name text not null check(char_length(trim(name)) between 2 and 48),
  bio text not null default '' check(char_length(bio)<=400),
- plan_id text not null references public.cluff_hub_plans(id), tier text not null check(tier in ('standard','premium','elite')),
- member_limit int not null check(member_limit between 1 and 500), days int not null check(days>0),cost bigint not null check(cost>0),
+ plan_id text not null references public.cluff_hub_plans(id), tier text not null check(tier in ('starter','plus','standard','premium','elite')),
+ member_limit int check(member_limit is null), days int not null check(days>0),cost bigint not null check(cost>0),
  status text not null default 'pending' check(status in ('pending','active','rejected','suspended')),
  expires_at timestamptz,created_at timestamptz not null default now()
 );
@@ -252,7 +252,6 @@ begin
  if not found then raise exception 'NOT_AVAILABLE'; end if;
  if p_approve then
   if exists(select 1 from public.cluff_hub_agencies where owner_id=m.profile_id and status in ('active','pending','suspended')) or exists(select 1 from public.cluff_hub_agency_members where profile_id=m.profile_id and status='approved') then raise exception 'ALREADY_IN_AGENCY'; end if;
-  if (select count(*) from public.cluff_hub_agency_members where agency_id=a.id and status='approved')+1>=a.member_limit then raise exception 'AGENCY_FULL'; end if;
   update public.cluff_hub_agency_members set status='approved' where id=m.id;
   update public.cluff_hub_agency_members set status='rejected' where profile_id=m.profile_id and id<>m.id and status='pending';
  else update public.cluff_hub_agency_members set status='rejected' where id=m.id;
