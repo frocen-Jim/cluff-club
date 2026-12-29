@@ -22,14 +22,6 @@ let people = [];
 const $ = (selector) => document.querySelector(selector);
 const modal = $('#profileModal');
 const form = $('#profileForm');
-const recoverButton = document.createElement('button');
-recoverButton.type = 'button';
-recoverButton.id = 'recoverPasswordBtn';
-recoverButton.className = 'secondary';
-recoverButton.style.marginTop = '10px';
-recoverButton.style.width = '100%';
-recoverButton.hidden = true;
-$('#passwordWrap').after(recoverButton);
 const cameraIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3l1.4-2h7.2l1.4 2h3A1.5 1.5 0 0 1 21.5 9v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><circle cx="12" cy="13" r="3.4"/></svg>';
 const trashIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.8h6V7m3 0-.8 13H6.8L6 7m3.5 3.5v5.8m5-5.8v5.8"/></svg>';
 const defaultAvatar = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect width="160" height="160" rx="80" fill="#29251f"/><circle cx="80" cy="57" r="29" fill="#b9b1a4"/><path d="M25 146c5-31 27-48 55-48s50 17 55 48" fill="#b9b1a4"/></svg>');
@@ -80,7 +72,7 @@ function applyLanguage() {
   const ageInput=$('#age'); if(ageInput) ageInput.placeholder=language==='th'?'18+':'18+';
   setPasswordVisibility($('#password').type === 'text');
   const modalMode=form.dataset.mode;
-  if(modalMode){$('#modalTitle').textContent=modalMode==='login'?t('modalLogin'):modalMode==='edit'?t('modalEdit'):modalMode==='recover'?(language==='th'?'ตั้งรหัสผ่านใหม่':'Set a new password'):modalMode==='forgot'?(language==='th'?'รีเซ็ตรหัสผ่าน':'Reset password'):t('modalJoin');$('#submitProfile').textContent=modalMode==='login'?t('login'):modalMode==='join'?t('create'):modalMode==='forgot'?(language==='th'?'ส่งลิงก์รีเซ็ต':'Send reset link'):modalMode==='recover'?(language==='th'?'บันทึกรหัสผ่านใหม่':'Save new password'):t('save');$('#formNote').textContent=modalMode==='login'?t('noteLogin'):modalMode==='join'?t('noteJoin'):modalMode==='forgot'?(language==='th'?'เราจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ไปยังอีเมลของคุณ':'We will email you a link to set a new password.'):modalMode==='recover'?(language==='th'?'ตั้งรหัสผ่านใหม่อย่างน้อย 8 ตัวอักษร':'Choose a new password with at least 8 characters.'):t('noteEdit');recoverButton.hidden=modalMode!=='login';recoverButton.textContent=language==='th'?'ลืมรหัสผ่าน?':'Forgot password?';}
+  if(modalMode){$('#modalTitle').textContent=modalMode==='login'?t('modalLogin'):modalMode==='edit'?t('modalEdit'):t('modalJoin');$('#submitProfile').textContent=modalMode==='login'?t('login'):modalMode==='join'?t('create'):t('save');$('#formNote').textContent=modalMode==='login'?t('noteLogin'):modalMode==='join'?t('noteJoin'):t('noteEdit');}
   updatePhotoRemovalSettings();
   $('#editOwnProfileFromPage').textContent=language==='th'?'จัดการโปรไฟล์ของฉัน':'Manage my profile';
   render();
@@ -148,30 +140,23 @@ function openModal(mode) {
   setPhotoPreview('');
   setCoverPreview('');
   form.dataset.mode = mode;
-  $('#modalTitle').textContent = mode === 'login' ? t('modalLogin') : mode === 'edit' ? t('modalEdit') : mode === 'recover' ? (language === 'th' ? 'ตั้งรหัสผ่านใหม่' : 'Set a new password') : mode === 'forgot' ? (language === 'th' ? 'รีเซ็ตรหัสผ่าน' : 'Reset password') : t('modalJoin');
-  $('#accountEmailWrap').style.display = mode === 'edit' || mode === 'recover' ? 'none' : '';
-  $('#passwordWrap').style.display = mode === 'edit' || mode === 'forgot' ? 'none' : '';
+  $('#modalTitle').textContent = mode === 'login' ? t('modalLogin') : mode === 'edit' ? t('modalEdit') : t('modalJoin');
+  $('#accountEmailWrap').style.display = mode === 'edit' ? 'none' : '';
+  $('#passwordWrap').style.display = mode === 'edit' ? 'none' : '';
   form.querySelectorAll('.field').forEach((field) => {
     const isAccountField = ['accountEmailWrap', 'passwordWrap'].includes(field.id);
     field.style.display = isAccountField
-      ? (mode === 'edit' || (mode === 'recover' && field.id === 'accountEmailWrap') || (mode === 'forgot' && field.id === 'passwordWrap') ? 'none' : '')
+      ? (mode === 'edit' ? 'none' : '')
       : (mode === 'edit' ? '' : 'none');
   });
-  $('#email').required = mode !== 'edit' && mode !== 'recover';
-  $('#password').required = mode !== 'edit' && mode !== 'forgot';
+  $('#email').required = mode !== 'edit';
+  $('#password').required = mode !== 'edit';
   $('#password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
-  $('#password').placeholder = mode === 'recover' ? (language === 'th' ? 'รหัสผ่านใหม่อย่างน้อย 8 ตัวอักษร' : 'New password, at least 8 characters') : (language === 'th' ? 'อย่างน้อย 8 ตัวอักษร' : 'At least 8 characters');
-  $('#submitProfile').textContent = mode === 'login' ? t('login') : mode === 'join' ? t('create') : mode === 'forgot' ? (language === 'th' ? 'ส่งลิงก์รีเซ็ต' : 'Send reset link') : mode === 'recover' ? (language === 'th' ? 'บันทึกรหัสผ่านใหม่' : 'Save new password') : t('save');
-  recoverButton.hidden = mode !== 'login';
-  recoverButton.textContent = language === 'th' ? 'ลืมรหัสผ่าน?' : 'Forgot password?';
+  $('#submitProfile').textContent = mode === 'login' ? t('login') : mode === 'join' ? t('create') : t('save');
   $('#formNote').textContent = mode === 'login'
     ? t('noteLogin')
     : mode === 'join'
       ? t('noteJoin')
-      : mode === 'forgot'
-        ? (language === 'th' ? 'เราจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ไปยังอีเมลของคุณ' : 'We will email you a link to set a new password.')
-        : mode === 'recover'
-          ? (language === 'th' ? 'ตั้งรหัสผ่านใหม่อย่างน้อย 8 ตัวอักษร' : 'Choose a new password with at least 8 characters.')
       : t('noteEdit');
 
   if (mode === 'edit' && currentUser) {
@@ -526,11 +511,6 @@ $('#logoutBtn').onclick = async () => {
   if (error) toast('ออกจากระบบไม่สำเร็จ');
   $('#accountMenu').classList.remove('show');
 };
-recoverButton.onclick = () => {
-  const email = $('#email').value.trim().toLowerCase();
-  openModal('forgot');
-  if (email) $('#email').value = email;
-};
 ['closeModal', 'cancelModal'].forEach((id) => $('#' + id).onclick = closeModal);
 modal.onclick = (event) => { if (event.target === modal) closeModal(); };
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeModal(); closeMemberProfile(); } });
@@ -548,7 +528,7 @@ form.onsubmit = async (event) => {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { display_name: $('#displayName').value.trim() || email.split('@')[0] }, emailRedirectTo: new URL('.', window.location.href).href }
+        options: { data: { display_name: $('#displayName').value.trim() || email.split('@')[0] }, emailRedirectTo: 'https://frocen-jim.github.io/cluff-club/' }
       });
       if (error) throw error;
       if (!data.session) {
@@ -572,16 +552,6 @@ form.onsubmit = async (event) => {
       } else {
         toast('เข้าสู่ระบบแล้ว');
       }
-    } else if (mode === 'forgot') {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: new URL('.', window.location.href).href });
-      if (error) throw error;
-      closeModal();
-      toast(language === 'th' ? 'ส่งลิงก์รีเซ็ตรหัสผ่านแล้ว กรุณาตรวจอีเมล' : 'Password reset link sent. Check your email.');
-    } else if (mode === 'recover') {
-      const { error } = await supabase.auth.updateUser({ password });
-      if (error) throw error;
-      closeModal();
-      toast(language === 'th' ? 'เปลี่ยนรหัสผ่านแล้ว' : 'Password updated.');
     } else {
       await saveProfile();
       closeModal();
@@ -687,9 +657,6 @@ window.CluffHub?.connect({supabase,getUser:()=>currentUser,login:()=>openModal('
 let promotionState='';
 setInterval(()=>{const next=people.map(p=>p.id+':'+promotionRank(p)).join('|');if(next!==promotionState){promotionState=next;render();const openProfile=people.find(p=>p.id===activeMemberProfileId);if(openProfile)$('#memberProfileBadges').innerHTML=profileBadges(openProfile);}},30000);
 applyLanguage();
-supabase.auth.onAuthStateChange((event, session) => {
-  void refreshSession(session?.user || null);
-  if (event === 'PASSWORD_RECOVERY') openModal('recover');
-});
+supabase.auth.onAuthStateChange((_event, session) => { void refreshSession(session?.user || null); });
 const { data: { session } } = await supabase.auth.getSession();
 await refreshSession(session?.user || null);
