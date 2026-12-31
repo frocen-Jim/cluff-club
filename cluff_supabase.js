@@ -22,6 +22,70 @@ let people = [];
 const $ = (selector) => document.querySelector(selector);
 const modal = $('#profileModal');
 const form = $('#profileForm');
+const authStatus = document.createElement('p');
+authStatus.id = 'authStatus';
+authStatus.className = 'cluff-auth-status';
+authStatus.setAttribute('role', 'status');
+authStatus.setAttribute('aria-live', 'polite');
+authStatus.hidden = true;
+$('#formNote').after(authStatus);
+const authContinue = document.createElement('button');
+authContinue.type = 'button';
+authContinue.className = 'secondary cluff-auth-continue';
+authContinue.hidden = true;
+authStatus.after(authContinue);
+let authBusy = false;
+let authFormGeneration = 0;
+const authText = (th,en) => language === 'th' ? th : en;
+function showAuthStatus(message, kind='info') {
+  authStatus.textContent = message;
+  authStatus.dataset.kind = kind;
+  authStatus.hidden = !message;
+}
+function resetAuthStatus() {
+  showAuthStatus('');
+  authContinue.hidden = true;
+}
+function authErrorMessage(error) {
+  const code = String(error?.code || '');
+  const message = String(error?.message || '');
+  if (code === 'email_address_not_authorized' || /email address.*not authorized|not allowed to send|email.*not.*authorized/i.test(message))
+    return authText('ระบบยังไม่สามารถส่งอีเมลยืนยันให้ที่อยู่นี้ได้ กรุณาติดต่อทีม CLUFF','Confirmation email delivery is unavailable for this address. Please contact CLUFF support.');
+  if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit' || error?.status === 429)
+    return authText('ส่งคำขอถี่เกินไป กรุณารอสักครู่แล้วลองอีกครั้ง','Too many requests. Please wait before trying again.');
+  if (code === 'weak_password' || /password.*(?:weak|length|characters)/i.test(message))
+    return authText('รหัสผ่านไม่ผ่านเงื่อนไข กรุณาใช้รหัสผ่านที่รัดกุมอย่างน้อย 8 ตัวอักษร','Choose a stronger password of at least 8 characters.');
+  if (code === 'email_not_confirmed')
+    return authText('กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ ตรวจกล่องจดหมายและอีเมลขยะด้วย','Confirm your email before signing in. Check your inbox and spam folder.');
+  if (code === 'invalid_credentials')
+    return authText('อีเมลหรือรหัสผ่านไม่ถูกต้อง','Incorrect email or password.');
+  if (code === 'signup_disabled' || code === 'email_provider_disabled')
+    return authText('ระบบสมัครสมาชิกยังไม่เปิดให้บริการ กรุณาติดต่อทีม CLUFF','Registration is unavailable. Please contact CLUFF support.');
+  if (code === 'validation_failed' || code === 'email_address_invalid')
+    return authText('กรุณาตรวจสอบรูปแบบอีเมลและรหัสผ่าน','Check your email and password format.');
+  if (code === 'captcha_failed')
+    return authText('การตรวจสอบความปลอดภัยไม่สำเร็จ กรุณาลองใหม่','Security verification failed. Please try again.');
+  if (/sending.*email|smtp|mail.*send/i.test(message))
+    return authText('ส่งอีเมลยืนยันไม่สำเร็จ กรุณาติดต่อทีม CLUFF','Could not send the confirmation email. Please contact CLUFF support.');
+  if (error?.name === 'AuthRetryableFetchError' || /fetch|network|timeout/i.test(message))
+    return authText('เชื่อมต่อระบบไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่','Connection failed. Check your internet connection and try again.');
+  return authText('ดำเนินการไม่สำเร็จ กรุณาลองอีกครั้ง หากยังไม่ได้ให้ติดต่อทีม CLUFF','Request failed. Please try again or contact CLUFF support.');
+}
+authContinue.onclick = () => {
+  const email = $('#email').value;
+  openModal('login');
+  $('#email').value = email;
+  $('#password').focus();
+};
+form.addEventListener('invalid', event => {
+  if (!['join','login'].includes(form.dataset.mode)) return;
+  const field = event.target;
+  if (field.id === 'email') showAuthStatus(authText('กรุณากรอกอีเมลให้ถูกต้อง','Enter a valid email address.'),'error');
+  if (field.id === 'password') showAuthStatus(form.dataset.mode === 'login'
+    ? authText('กรุณากรอกรหัสผ่าน','Enter your password.')
+    : authText('กรุณากรอกรหัสผ่านอย่างน้อย 8 ตัวอักษร','Use at least 8 characters.'),'error');
+}, true);
+
 const cameraIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3l1.4-2h7.2l1.4 2h3A1.5 1.5 0 0 1 21.5 9v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><circle cx="12" cy="13" r="3.4"/></svg>';
 const trashIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.8h6V7m3 0-.8 13H6.8L6 7m3.5 3.5v5.8m5-5.8v5.8"/></svg>';
 const defaultAvatar = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect width="160" height="160" rx="80" fill="#29251f"/><circle cx="80" cy="57" r="29" fill="#b9b1a4"/><path d="M25 146c5-31 27-48 55-48s50 17 55 48" fill="#b9b1a4"/></svg>');
@@ -119,6 +183,8 @@ function setCoverPreview(url, isObjectUrl = false) {
 }
 
 function closeModal() {
+  authFormGeneration++;
+  $('#password').value = '';
   modal.classList.remove('show');
   document.body.style.overflow = '';
 }
@@ -134,6 +200,8 @@ function updatePhotoRemovalSettings() {
 }
 
 function openModal(mode) {
+  authFormGeneration++;
+  resetAuthStatus();
   form.reset();
   window.CluffLocations.selectProfile('');
   setPasswordVisibility(false);
@@ -150,7 +218,11 @@ function openModal(mode) {
       : (mode === 'edit' ? '' : 'none');
   });
   $('#email').required = mode !== 'edit';
+  $('#email').disabled = mode === 'edit';
   $('#password').required = mode !== 'edit';
+  $('#password').disabled = mode === 'edit';
+  $('#password').minLength = mode === 'join' ? 8 : 0;
+  $('#submitProfile').disabled = authBusy;
   $('#password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
   $('#submitProfile').textContent = mode === 'login' ? t('login') : mode === 'join' ? t('create') : t('save');
   $('#formNote').textContent = mode === 'login'
@@ -519,10 +591,25 @@ $('#grid').addEventListener('keydown', event => { if(event.key==='Enter'||event.
 
 form.onsubmit = async (event) => {
   event.preventDefault();
+  if (authBusy) return;
   const mode = form.dataset.mode;
+  const isAuth = mode === 'join' || mode === 'login';
+  const generation = authFormGeneration;
+  const isCurrent = () => generation === authFormGeneration && modal.classList.contains('show');
   const email = $('#email').value.trim().toLowerCase();
   const password = $('#password').value;
-  $('#submitProfile').disabled = true;
+  const submit = $('#submitProfile');
+  let slowTimer;
+  authBusy = true;
+  submit.disabled = true;
+  if (isAuth) {
+    resetAuthStatus();
+    submit.textContent = authText('กำลังดำเนินการ…','Please wait…');
+    showAuthStatus(authText('กำลังเชื่อมต่อระบบสมาชิก…','Connecting to the membership service…'));
+    slowTimer = setTimeout(() => {
+      if (isCurrent()) showAuthStatus(authText('ระบบตอบกลับช้า กรุณารอผลก่อนส่งคำขอใหม่','The service is taking longer than usual. Please wait for the result.'));
+    }, 10000);
+  }
   try {
     if (mode === 'join') {
       const { data, error } = await supabase.auth.signUp({
@@ -532,36 +619,47 @@ form.onsubmit = async (event) => {
       });
       if (error) throw error;
       if (!data.session) {
-        toast('ส่งลิงก์ยืนยันไปที่อีเมลแล้ว กรุณายืนยันก่อนเข้าสู่ระบบ');
-        closeModal();
+        if (isCurrent()) {
+          $('#password').value = '';
+          showAuthStatus(authText('รับคำขอสมัครแล้ว หากอีเมลนี้สมัครได้ ระบบจะส่งลิงก์ยืนยันให้ กรุณาตรวจกล่องจดหมายและอีเมลขยะ แล้วเข้าสู่ระบบหลังยืนยัน','Request received. If eligible, a confirmation link will be sent. Check your inbox and spam folder, then sign in after confirming.'),'success');
+          authContinue.textContent = authText('ไปหน้าเข้าสู่ระบบ','Go to login');
+          authContinue.hidden = false;
+        } else toast(authText('กรุณาตรวจอีเมลเพื่อยืนยันการสมัคร','Check your email to confirm registration.'));
         return;
       }
-      currentUser = { id: data.user.id, email: data.user.email, profile: {}, contacts: {} };
-      await loadMyProfile();
-      closeModal();
-      openModal('edit');
-      toast('สร้างบัญชีแล้ว ตั้งค่าโปรไฟล์ของคุณได้เลย');
+      await refreshSession(data.user);
+      if (isCurrent()) { closeModal(); openModal('edit'); }
+      toast(authText('สร้างบัญชีแล้ว ตั้งค่าโปรไฟล์ของคุณได้เลย','Account created. Set up your profile.'));
     } else if (mode === 'login') {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
       await refreshSession(data.user);
-      closeModal();
-      if (currentUser && !currentUser.profile?.is_public) {
-        openModal('edit');
-        toast('เข้าสู่ระบบแล้ว ตั้งค่าโปรไฟล์ของคุณก่อนแสดงในรายชื่อ');
-      } else {
-        toast('เข้าสู่ระบบแล้ว');
+      if (isCurrent()) {
+        closeModal();
+        if (currentUser && !currentUser.profile?.is_public) openModal('edit');
       }
+      toast(authText('เข้าสู่ระบบแล้ว','Signed in.'));
     } else {
       await saveProfile();
-      closeModal();
-      toast('บันทึกโปรไฟล์แล้ว');
+      if (isCurrent()) closeModal();
+      toast(authText('บันทึกโปรไฟล์แล้ว','Profile saved.'));
     }
   } catch (error) {
-    console.error(error);
-    toast(error.message || 'บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง');
+    if (isAuth) {
+      console.warn('CLUFF authentication:', error?.code || error?.name || 'request_failed', error?.status || '');
+      const message = authErrorMessage(error);
+      if (isCurrent()) showAuthStatus(message,'error');
+      else toast(message);
+    } else {
+      console.error(error);
+      toast(error.message || 'บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง');
+    }
   } finally {
-    $('#submitProfile').disabled = false;
+    clearTimeout(slowTimer);
+    authBusy = false;
+    submit.disabled = false;
+    const activeMode = form.dataset.mode;
+    submit.textContent = activeMode === 'login' ? t('login') : activeMode === 'join' ? t('create') : t('save');
   }
 };
 
@@ -657,6 +755,6 @@ window.CluffHub?.connect({supabase,getUser:()=>currentUser,login:()=>openModal('
 let promotionState='';
 setInterval(()=>{const next=people.map(p=>p.id+':'+promotionRank(p)).join('|');if(next!==promotionState){promotionState=next;render();const openProfile=people.find(p=>p.id===activeMemberProfileId);if(openProfile)$('#memberProfileBadges').innerHTML=profileBadges(openProfile);}},30000);
 applyLanguage();
-supabase.auth.onAuthStateChange((_event, session) => { void refreshSession(session?.user || null); });
+supabase.auth.onAuthStateChange((_event, session) => { setTimeout(() => { void refreshSession(session?.user || null); }, 0); });
 const { data: { session } } = await supabase.auth.getSession();
 await refreshSession(session?.user || null);

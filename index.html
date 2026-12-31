@@ -67,7 +67,14 @@
 <link rel="stylesheet" href="./cluff_hub.css?v=r18">
 <link rel="stylesheet" href="./cluff_creator_studio.css?v=r16">
 <link rel="stylesheet" href="./cluff_mobile_menu.css?v=1">
-</head>
+<style id="cluff-auth-feedback-style">
+.toast{z-index:10000;max-width:calc(100vw - 32px);width:max-content;overflow-wrap:anywhere;text-align:center}
+.cluff-auth-status{margin:12px 0;padding:12px 14px;border:1px solid #655333;border-radius:10px;background:#282116;color:#f2dca8;line-height:1.55;overflow-wrap:anywhere}
+.cluff-auth-status[data-kind="error"]{background:#35221e;border-color:#a65f50;color:#ffd0c6}
+.cluff-auth-status[data-kind="success"]{background:#172b22;border-color:#527a5d;color:#c8efd5}
+.cluff-auth-continue{width:100%;margin:0 0 12px}
+.cluff-auth-status[hidden],.cluff-auth-continue[hidden]{display:none!important}
+</style></head>
 <body>
 <div class="cluff-page-snow" aria-hidden="true"><span class="cluff-page-flake crystal" style="--x:64.67%;--size:8.6px;--duration:38.8s;--delay:-37.1s;--alpha:0.19;--drift:6px">&#10052;</span>
 <span class="cluff-page-flake" style="--x:46.68%;--size:3.2px;--duration:27.6s;--delay:-13.0s;--alpha:0.30;--drift:16px"></span>
@@ -187,4 +194,4 @@
 <script src="./cluff_ambient.js?v=1"></script>
 <script src="./cluff_creator_studio.js?v=r16"></script>
 <script src="./cluff_hub.js?v=r18"></script>
-<script type="module" src="./cluff_supabase.js?v=r18-production-1"></script></body></html>
+<script type="module" src="./cluff_supabase.js?v=r20-auth-fix-1"></script></body></html>
