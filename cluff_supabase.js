@@ -29,22 +29,87 @@ authStatus.setAttribute('role', 'status');
 authStatus.setAttribute('aria-live', 'polite');
 authStatus.hidden = true;
 $('#formNote').after(authStatus);
-const authContinue = document.createElement('button');
-authContinue.type = 'button';
-authContinue.className = 'secondary cluff-auth-continue';
-authContinue.hidden = true;
-authStatus.after(authContinue);
+const authPanel = document.createElement('div');
+authPanel.className = 'cluff-auth-extra';
+authPanel.innerHTML = `<p id="authTarget" class="cluff-auth-target" hidden></p>
+  <div id="authOtpWrap" hidden><label for="authOtp" id="authOtpLabel">รหัส OTP 6 หลัก</label>
+  <input type="text" id="authOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"></div>
+  <div id="authConfirmWrap" hidden><label for="authConfirm" id="authConfirmLabel">ยืนยันรหัสผ่านใหม่</label><input type="password" id="authConfirm" autocomplete="new-password" minlength="8"></div>
+  <div class="cluff-auth-links"><button type="button" id="authForgot" hidden></button><button type="button" id="authResume" hidden></button><button type="button" id="authResend" hidden></button><button type="button" id="authBack" hidden></button></div>`;
+form.querySelector('.form-grid').after(authPanel);
 let authBusy = false;
 let authFormGeneration = 0;
+let authTargetEmail = '';
+let recoveryContext = null;
+const authCooldowns = new Map();
 const authText = (th,en) => language === 'th' ? th : en;
+const AUTH_REDIRECT = 'https://frocen-jim.github.io/cluff-club/';
+const otpMode = mode => ['signup-otp','recovery-otp'].includes(mode);
+const requestMode = mode => ['signup-request','recovery-request'].includes(mode);
+const purposeFor = mode => mode.startsWith('signup') ? 'signup' : 'recovery';
+const cooldownKey = (purpose,email) => purpose + ':' + email;
+function remainingCooldown(purpose,email) {
+  return Math.max(0, Math.ceil(((authCooldowns.get(cooldownKey(purpose,email)) || 0)-Date.now())/1000));
+}
+function startCooldown(purpose,email) { authCooldowns.set(cooldownKey(purpose,email),Date.now()+60000); }
 function showAuthStatus(message, kind='info') {
   authStatus.textContent = message;
   authStatus.dataset.kind = kind;
   authStatus.hidden = !message;
 }
-function resetAuthStatus() {
-  showAuthStatus('');
-  authContinue.hidden = true;
+function resetAuthStatus() { showAuthStatus(''); }
+function authModeCopy(mode) {
+  const a = authText;
+  return ({
+    join:[t('modalJoin'),t('create'),t('noteJoin')],
+    login:[t('modalLogin'),t('login'),t('noteLogin')],
+    edit:[t('modalEdit'),t('save'),t('noteEdit')],
+    'signup-request':[a('ยืนยันบัญชี CLUFF','Confirm your CLUFF account'),a('ส่งรหัสยืนยัน','Send confirmation code'),a('กรอกอีเมลที่ใช้สมัครสมาชิก','Enter the email you registered with.')],
+    'signup-otp':[a('ยืนยันอีเมล','Verify your email'),a('ยืนยันรหัส OTP','Verify code'),a('ตรวจกล่องจดหมายและอีเมลขยะ ถ้าได้รับลิงก์ยืนยันแทนรหัส ให้เปิดลิงก์นั้นแล้วเข้าสู่ระบบ','Check your inbox and spam. If you received a confirmation link instead, open it and sign in.')],
+    'recovery-request':[a('ลืมรหัสผ่าน','Forgot password'),a('ขอรหัส OTP','Request code'),a('กรอกอีเมลที่ใช้สมัคร CLUFF เพื่อขอตั้งรหัสผ่านใหม่','Enter your CLUFF email to reset your password.')],
+    'recovery-otp':[a('ยืนยันเพื่อรีเซ็ตรหัสผ่าน','Verify password reset'),a('ยืนยันรหัส OTP','Verify code'),a('ตรวจกล่องจดหมายและอีเมลขยะ ถ้าได้รับลิงก์รีเซ็ตแทนรหัส ให้เปิดลิงก์นั้น','Check your inbox and spam. If you received a reset link instead, open it.')],
+    'recovery-reset':[a('ตั้งรหัสผ่านใหม่','Set a new password'),a('บันทึกรหัสผ่านใหม่','Save new password'),a('รหัสผ่านใหม่อย่างน้อย 8 ตัวอักษร','Use at least 8 characters.')]
+  })[mode] || [t('modalLogin'),t('login'),t('noteLogin')];
+}
+function syncAuthControls() {
+  const mode = form.dataset.mode || 'login';
+  const [title,submit,note] = authModeCopy(mode);
+  $('#modalTitle').textContent=title;
+  $('#submitProfile').textContent=authBusy?authText('กำลังดำเนินการ…','Please wait…'):submit;
+  $('#submitProfile').disabled=authBusy;
+  $('#formNote').textContent=note;
+  $('#authOtpLabel').textContent=authText('รหัส OTP 6 หลัก','6-digit verification code');
+  $('#authConfirmLabel').textContent=authText('ยืนยันรหัสผ่านใหม่','Confirm new password');
+  $('#passwordWrap label').textContent=mode==='recovery-reset'?authText('รหัสผ่านใหม่','New password'):t('password');
+  $('#password').placeholder=mode==='login'?authText('รหัสผ่านของคุณ','Your password'):authText('อย่างน้อย 8 ตัวอักษร','At least 8 characters');
+  $('#authTarget').hidden=!(otpMode(mode)||mode==='recovery-reset');
+  $('#authTarget').textContent=authTargetEmail;
+  $('#authOtpWrap').hidden=!otpMode(mode);
+  $('#authOtp').required=otpMode(mode);
+  $('#authOtp').disabled=!otpMode(mode);
+  $('#authConfirmWrap').hidden=mode!=='recovery-reset';
+  $('#authConfirm').required=mode==='recovery-reset';
+  $('#authConfirm').disabled=mode!=='recovery-reset';
+  $('#authForgot').hidden=mode!=='login';
+  $('#authResume').hidden=mode!=='login';
+  $('#authBack').hidden=!(otpMode(mode)||requestMode(mode)||mode==='recovery-reset');
+  $('#authResend').hidden=!otpMode(mode);
+  $('#authForgot').textContent=authText('ลืมรหัสผ่าน?','Forgot password?');
+  $('#authResume').textContent=authText('ยืนยันอีเมล / ขอรหัสอีกครั้ง','Confirm email / resend code');
+  $('#authBack').textContent=authText('← กลับไปเข้าสู่ระบบ','← Back to login');
+  const seconds=otpMode(mode)?remainingCooldown(purposeFor(mode),authTargetEmail):0;
+  $('#authResend').textContent=seconds?authText('ส่งรหัสอีกครั้งใน '+seconds+' วินาที','Resend in '+seconds+'s'):authText('ส่งรหัสอีกครั้ง','Resend code');
+  for(const id of ['authForgot','authResume','authBack','authResend']) $('#'+id).disabled=authBusy||(id==='authResend'&&seconds>0);
+  authPanel.hidden=mode==='edit';
+}
+function abandonRecovery() {
+  if(!recoveryContext)return;
+  const client=recoveryContext.client;
+  recoveryContext=null;
+  void client.auth.signOut({scope:'local'}).catch(()=>{});
+}
+function makeRecoveryClient() {
+  return createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'cluff-recovery-otp'}});
 }
 function authErrorMessage(error) {
   const code = String(error?.code || '');
@@ -57,6 +122,8 @@ function authErrorMessage(error) {
     return authText('รหัสผ่านไม่ผ่านเงื่อนไข กรุณาใช้รหัสผ่านที่รัดกุมอย่างน้อย 8 ตัวอักษร','Choose a stronger password of at least 8 characters.');
   if (code === 'email_not_confirmed')
     return authText('กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ ตรวจกล่องจดหมายและอีเมลขยะด้วย','Confirm your email before signing in. Check your inbox and spam folder.');
+  if (code === 'otp_expired' || code === 'invalid_otp' || /(?:otp|token).*(?:invalid|expired)/i.test(message))
+    return authText('รหัสไม่ถูกต้องหรือหมดอายุ กรุณาตรวจสอบหรือขอรหัสใหม่','The code is invalid or expired. Check it or request a new one.');
   if (code === 'invalid_credentials')
     return authText('อีเมลหรือรหัสผ่านไม่ถูกต้อง','Incorrect email or password.');
   if (code === 'signup_disabled' || code === 'email_provider_disabled')
@@ -71,19 +138,18 @@ function authErrorMessage(error) {
     return authText('เชื่อมต่อระบบไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่','Connection failed. Check your internet connection and try again.');
   return authText('ดำเนินการไม่สำเร็จ กรุณาลองอีกครั้ง หากยังไม่ได้ให้ติดต่อทีม CLUFF','Request failed. Please try again or contact CLUFF support.');
 }
-authContinue.onclick = () => {
-  const email = $('#email').value;
-  openModal('login');
-  $('#email').value = email;
-  $('#password').focus();
-};
+$('#authForgot').onclick = () => openModal('recovery-request',{email:$('#email').value.trim()});
+$('#authResume').onclick = () => openModal('signup-request',{email:$('#email').value.trim()});
+$('#authBack').onclick = () => openModal('login',{email:authTargetEmail || $('#email').value.trim()});
+$('#authOtp').addEventListener('input',()=>{$('#authOtp').value=$('#authOtp').value.replace(/[^0-9]/g,'').slice(0,6);});
 form.addEventListener('invalid', event => {
-  if (!['join','login'].includes(form.dataset.mode)) return;
+  if (form.dataset.mode === 'edit') return;
   const field = event.target;
   if (field.id === 'email') showAuthStatus(authText('กรุณากรอกอีเมลให้ถูกต้อง','Enter a valid email address.'),'error');
-  if (field.id === 'password') showAuthStatus(form.dataset.mode === 'login'
+  if (field.id === 'password' || field.id === 'authConfirm') showAuthStatus(form.dataset.mode === 'login'
     ? authText('กรุณากรอกรหัสผ่าน','Enter your password.')
     : authText('กรุณากรอกรหัสผ่านอย่างน้อย 8 ตัวอักษร','Use at least 8 characters.'),'error');
+  if(field.id==='authOtp')showAuthStatus(authText('กรอกรหัส OTP ให้ครบ 6 หลัก','Enter the complete 6-digit code.'),'error');
 }, true);
 
 const cameraIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3l1.4-2h7.2l1.4 2h3A1.5 1.5 0 0 1 21.5 9v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><circle cx="12" cy="13" r="3.4"/></svg>';
@@ -136,7 +202,7 @@ function applyLanguage() {
   const ageInput=$('#age'); if(ageInput) ageInput.placeholder=language==='th'?'18+':'18+';
   setPasswordVisibility($('#password').type === 'text');
   const modalMode=form.dataset.mode;
-  if(modalMode){$('#modalTitle').textContent=modalMode==='login'?t('modalLogin'):modalMode==='edit'?t('modalEdit'):t('modalJoin');$('#submitProfile').textContent=modalMode==='login'?t('login'):modalMode==='join'?t('create'):t('save');$('#formNote').textContent=modalMode==='login'?t('noteLogin'):modalMode==='join'?t('noteJoin'):t('noteEdit');}
+  if(modalMode) syncAuthControls();
   updatePhotoRemovalSettings();
   $('#editOwnProfileFromPage').textContent=language==='th'?'จัดการโปรไฟล์ของฉัน':'Manage my profile';
   render();
@@ -185,6 +251,10 @@ function setCoverPreview(url, isObjectUrl = false) {
 function closeModal() {
   authFormGeneration++;
   $('#password').value = '';
+  $('#authOtp').value = '';
+  $('#authConfirm').value = '';
+  authTargetEmail='';
+  abandonRecovery();
   modal.classList.remove('show');
   document.body.style.overflow = '';
 }
@@ -199,7 +269,9 @@ function updatePhotoRemovalSettings() {
   }
 }
 
-function openModal(mode) {
+function openModal(mode,{email=""}={}) {
+  if(mode!=='recovery-reset') abandonRecovery();
+  authTargetEmail=email.trim().toLowerCase();
   authFormGeneration++;
   resetAuthStatus();
   form.reset();
@@ -208,28 +280,18 @@ function openModal(mode) {
   setPhotoPreview('');
   setCoverPreview('');
   form.dataset.mode = mode;
-  $('#modalTitle').textContent = mode === 'login' ? t('modalLogin') : mode === 'edit' ? t('modalEdit') : t('modalJoin');
-  $('#accountEmailWrap').style.display = mode === 'edit' ? 'none' : '';
-  $('#passwordWrap').style.display = mode === 'edit' ? 'none' : '';
+  const showEmail=['join','login','signup-request','recovery-request'].includes(mode);
+  const showPassword=['join','login','recovery-reset'].includes(mode);
   form.querySelectorAll('.field').forEach((field) => {
-    const isAccountField = ['accountEmailWrap', 'passwordWrap'].includes(field.id);
-    field.style.display = isAccountField
-      ? (mode === 'edit' ? 'none' : '')
-      : (mode === 'edit' ? '' : 'none');
+    const visible=field.id==='accountEmailWrap'?showEmail:field.id==='passwordWrap'?showPassword:mode==='edit';
+    field.style.display=visible?'':'none';
   });
-  $('#email').required = mode !== 'edit';
-  $('#email').disabled = mode === 'edit';
-  $('#password').required = mode !== 'edit';
-  $('#password').disabled = mode === 'edit';
-  $('#password').minLength = mode === 'join' ? 8 : 0;
-  $('#submitProfile').disabled = authBusy;
-  $('#password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
-  $('#submitProfile').textContent = mode === 'login' ? t('login') : mode === 'join' ? t('create') : t('save');
-  $('#formNote').textContent = mode === 'login'
-    ? t('noteLogin')
-    : mode === 'join'
-      ? t('noteJoin')
-      : t('noteEdit');
+  $('#email').required=showEmail; $('#email').disabled=!showEmail;
+  $('#email').value=showEmail?authTargetEmail:'';
+  $('#password').required=showPassword; $('#password').disabled=!showPassword;
+  $('#password').minLength=mode==='login'?0:8;
+  $('#password').autocomplete=mode==='login'?'current-password':'new-password';
+  syncAuthControls();
 
   if (mode === 'edit' && currentUser) {
     const profile = currentUser.profile || {};
@@ -248,7 +310,7 @@ function openModal(mode) {
   updatePhotoRemovalSettings();
   modal.classList.add('show');
   document.body.style.overflow = 'hidden';
-  (mode === 'edit' ? $('#displayName') : $('#email')).focus();
+  (mode==='edit'?$('#displayName'):otpMode(mode)?$('#authOtp'):mode==='recovery-reset'?$('#password'):$('#email')).focus();
 }
 
 function updateAccount() {
@@ -583,28 +645,45 @@ $('#logoutBtn').onclick = async () => {
   if (error) toast('ออกจากระบบไม่สำเร็จ');
   $('#accountMenu').classList.remove('show');
 };
-['closeModal', 'cancelModal'].forEach((id) => $('#' + id).onclick = closeModal);
-modal.onclick = (event) => { if (event.target === modal) closeModal(); };
-document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeModal(); closeMemberProfile(); } });
+['closeModal', 'cancelModal'].forEach((id) => $('#' + id).onclick = () => {if(!authBusy)closeModal();});
+modal.onclick = (event) => { if (event.target === modal && !authBusy) closeModal(); };
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !authBusy) { closeModal(); closeMemberProfile(); } });
 $('#grid').addEventListener('click', event => { if(event.target.closest('a')) return; const card=event.target.closest('[data-profile-id]'); if(card) void showMemberProfile(card.dataset.profileId); });
 $('#grid').addEventListener('keydown', event => { if(event.key==='Enter'||event.key===' '){if(event.target.closest('a'))return;const card=event.target.closest('[data-profile-id]');if(card){event.preventDefault();void showMemberProfile(card.dataset.profileId);}} });
+
+async function requestAuthCode(purpose,email) {
+  if(remainingCooldown(purpose,email)>0)throw {code:'over_email_send_rate_limit'};
+  const {error}=purpose==='signup'
+    ? await supabase.auth.resend({type:'signup',email,options:{emailRedirectTo:AUTH_REDIRECT}})
+    : await supabase.auth.resetPasswordForEmail(email,{redirectTo:AUTH_REDIRECT});
+  if(error && !['user_not_found','email_not_found','email_already_confirmed'].includes(error.code))throw error;
+  startCooldown(purpose,email);
+}
+const codeRequested=()=>authText('หากอีเมลนี้ใช้ดำเนินการได้ ระบบจะส่งอีเมลยืนยัน กรุณาตรวจกล่องจดหมายและอีเมลขยะ','If this address is eligible, a verification email will be sent. Check your inbox and spam.');
+$('#authResend').onclick=async()=>{
+  const mode=form.dataset.mode;
+  if(authBusy||!otpMode(mode)||remainingCooldown(purposeFor(mode),authTargetEmail)>0)return;
+  authBusy=true;syncAuthControls();resetAuthStatus();
+  try{await requestAuthCode(purposeFor(mode),authTargetEmail);showAuthStatus(codeRequested(),'success');}
+  catch(error){showAuthStatus(authErrorMessage(error),'error');}
+  finally{authBusy=false;syncAuthControls();}
+};
+setInterval(()=>{if(modal.classList.contains('show')&&otpMode(form.dataset.mode||''))syncAuthControls();},1000);
 
 form.onsubmit = async (event) => {
   event.preventDefault();
   if (authBusy) return;
   const mode = form.dataset.mode;
-  const isAuth = mode === 'join' || mode === 'login';
+  const isAuth = mode !== 'edit';
   const generation = authFormGeneration;
   const isCurrent = () => generation === authFormGeneration && modal.classList.contains('show');
   const email = $('#email').value.trim().toLowerCase();
   const password = $('#password').value;
-  const submit = $('#submitProfile');
   let slowTimer;
   authBusy = true;
-  submit.disabled = true;
+  syncAuthControls();
   if (isAuth) {
     resetAuthStatus();
-    submit.textContent = authText('กำลังดำเนินการ…','Please wait…');
     showAuthStatus(authText('กำลังเชื่อมต่อระบบสมาชิก…','Connecting to the membership service…'));
     slowTimer = setTimeout(() => {
       if (isCurrent()) showAuthStatus(authText('ระบบตอบกลับช้า กรุณารอผลก่อนส่งคำขอใหม่','The service is taking longer than usual. Please wait for the result.'));
@@ -612,20 +691,21 @@ form.onsubmit = async (event) => {
   }
   try {
     if (mode === 'join') {
+      if(remainingCooldown('signup',email)>0)throw {code:'over_email_send_rate_limit'};
       const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { data: { display_name: $('#displayName').value.trim() || email.split('@')[0] }, emailRedirectTo: 'https://frocen-jim.github.io/cluff-club/' }
+        email,password,
+        options: { data: { display_name: $('#displayName').value.trim() || email.split('@')[0] }, emailRedirectTo: AUTH_REDIRECT }
       });
       if (error) throw error;
       if (!data.session) {
-        if (isCurrent()) {
-          $('#password').value = '';
-          showAuthStatus(authText('รับคำขอสมัครแล้ว หากอีเมลนี้สมัครได้ ระบบจะส่งลิงก์ยืนยันให้ กรุณาตรวจกล่องจดหมายและอีเมลขยะ แล้วเข้าสู่ระบบหลังยืนยัน','Request received. If eligible, a confirmation link will be sent. Check your inbox and spam folder, then sign in after confirming.'),'success');
-          authContinue.textContent = authText('ไปหน้าเข้าสู่ระบบ','Go to login');
-          authContinue.hidden = false;
-        } else toast(authText('กรุณาตรวจอีเมลเพื่อยืนยันการสมัคร','Check your email to confirm registration.'));
+        startCooldown('signup',email);
+        if (isCurrent()) { openModal('signup-otp',{email});showAuthStatus(codeRequested(),'success'); }
         return;
+      }
+      // Confirmation is required by the server. Never permit an unconfirmed session.
+      if (!data.user?.email_confirmed_at) {
+        await supabase.auth.signOut({scope:'local'});
+        throw {code:'email_not_confirmed'};
       }
       await refreshSession(data.user);
       if (isCurrent()) { closeModal(); openModal('edit'); }
@@ -639,7 +719,41 @@ form.onsubmit = async (event) => {
         if (currentUser && !currentUser.profile?.is_public) openModal('edit');
       }
       toast(authText('เข้าสู่ระบบแล้ว','Signed in.'));
-    } else {
+    } else if(requestMode(mode)) {
+      const purpose=purposeFor(mode);
+      await requestAuthCode(purpose,email);
+      if(isCurrent()){openModal(purpose+'-otp',{email});showAuthStatus(codeRequested(),'success');}
+    } else if(otpMode(mode)) {
+      const token=$('#authOtp').value;
+      if(!/^[0-9]{6}$/.test(token))throw {code:'invalid_otp'};
+      const target=authTargetEmail;
+      const client=mode==='signup-otp'?supabase:makeRecoveryClient();
+      const {data,error}=await client.auth.verifyOtp({email:target,token,type:mode==='signup-otp'?'email':'recovery'});
+      if(error)throw error;
+      if(!data?.session||!data?.user?.id)throw {code:'invalid_otp'};
+      if(mode==='signup-otp'){
+        await refreshSession(data.user);
+        if(isCurrent()){closeModal();if(currentUser&&!currentUser.profile?.is_public)openModal('edit');}
+        toast(authText('ยืนยันอีเมลสำเร็จ','Email verified.'));
+      }else{
+        if(!isCurrent()){await client.auth.signOut({scope:'local'});return;}
+        recoveryContext={client,userId:data.user.id,email:target};
+        openModal('recovery-reset',{email:target});
+        showAuthStatus(authText('ยืนยันรหัสแล้ว ตั้งรหัสผ่านใหม่ได้เลย','Code verified. Set your new password.'),'success');
+      }
+    }else if(mode==='recovery-reset'){
+      if(!recoveryContext)throw {code:'otp_expired'};
+      if(password.length<8)throw {code:'weak_password'};
+      if(password!==$('#authConfirm').value){showAuthStatus(authText('รหัสผ่านทั้งสองช่องไม่ตรงกัน','Passwords do not match.'),'error');return;}
+      const context=recoveryContext;
+      const {data,error}=await context.client.auth.getUser();
+      if(error||data?.user?.id!==context.userId)throw {code:'otp_expired'};
+      const result=await context.client.auth.updateUser({password});
+      if(result.error)throw result.error;
+      recoveryContext=null;
+      await context.client.auth.signOut({scope:'local'}).catch(()=>{});
+      if(isCurrent()){openModal('login',{email:context.email});showAuthStatus(authText('เปลี่ยนรหัสผ่านสำเร็จ เข้าสู่ระบบด้วยรหัสผ่านใหม่ได้เลย','Password changed. Sign in with your new password.'),'success');}
+    } else if(mode==='edit') {
       await saveProfile();
       if (isCurrent()) closeModal();
       toast(authText('บันทึกโปรไฟล์แล้ว','Profile saved.'));
@@ -657,9 +771,7 @@ form.onsubmit = async (event) => {
   } finally {
     clearTimeout(slowTimer);
     authBusy = false;
-    submit.disabled = false;
-    const activeMode = form.dataset.mode;
-    submit.textContent = activeMode === 'login' ? t('login') : activeMode === 'join' ? t('create') : t('save');
+    syncAuthControls();
   }
 };
 
@@ -755,6 +867,15 @@ window.CluffHub?.connect({supabase,getUser:()=>currentUser,login:()=>openModal('
 let promotionState='';
 setInterval(()=>{const next=people.map(p=>p.id+':'+promotionRank(p)).join('|');if(next!==promotionState){promotionState=next;render();const openProfile=people.find(p=>p.id===activeMemberProfileId);if(openProfile)$('#memberProfileBadges').innerHTML=profileBadges(openProfile);}},30000);
 applyLanguage();
-supabase.auth.onAuthStateChange((_event, session) => { setTimeout(() => { void refreshSession(session?.user || null); }, 0); });
+supabase.auth.onAuthStateChange((event, session) => {
+  setTimeout(() => {
+    if(event==='PASSWORD_RECOVERY' && session?.user?.id){
+      // Legacy recovery links are still supported until the OTP template is active.
+      recoveryContext={client:supabase,userId:session.user.id,email:session.user.email||''};
+      openModal('recovery-reset',{email:recoveryContext.email});
+    }
+    void refreshSession(session?.user||null);
+  },0);
+});
 const { data: { session } } = await supabase.auth.getSession();
 await refreshSession(session?.user || null);

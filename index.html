@@ -73,7 +73,16 @@
 .cluff-auth-status[data-kind="error"]{background:#35221e;border-color:#a65f50;color:#ffd0c6}
 .cluff-auth-status[data-kind="success"]{background:#172b22;border-color:#527a5d;color:#c8efd5}
 .cluff-auth-continue{width:100%;margin:0 0 12px}
-.cluff-auth-status[hidden],.cluff-auth-continue[hidden]{display:none!important}
+.cluff-auth-status[hidden],.cluff-auth-extra[hidden],.cluff-auth-extra [hidden]{display:none!important}
+.cluff-auth-extra{display:grid;gap:12px;margin:12px 0}
+.cluff-auth-extra input{width:100%;box-sizing:border-box;font-size:16px}
+.cluff-auth-extra label{display:block;margin:0 0 8px;color:#e2d5bd;font-weight:600}
+.cluff-auth-target{color:#f2dca8;overflow-wrap:anywhere;margin:0;font-weight:600}
+#authOtp{font-size:28px;letter-spacing:.35em;text-align:center;font-variant-numeric:tabular-nums;padding:12px}
+.cluff-auth-links{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}
+.cluff-auth-links button{border:0;background:none;color:#e5c683;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:4px;padding:9px 0;text-align:left}
+.cluff-auth-links button:disabled{opacity:.55;cursor:default;text-decoration:none}
+.cluff-auth-links button:focus-visible{outline:2px solid #e5c683;outline-offset:3px}
 </style></head>
 <body>
 <div class="cluff-page-snow" aria-hidden="true"><span class="cluff-page-flake crystal" style="--x:64.67%;--size:8.6px;--duration:38.8s;--delay:-37.1s;--alpha:0.19;--drift:6px">&#10052;</span>
@@ -194,4 +203,4 @@
 <script src="./cluff_ambient.js?v=1"></script>
 <script src="./cluff_creator_studio.js?v=r16"></script>
 <script src="./cluff_hub.js?v=r18"></script>
-<script type="module" src="./cluff_supabase.js?v=r20-auth-fix-1"></script></body></html>
+<script type="module" src="./cluff_supabase.js?v=r21-otp-auth-1"></script></body></html>
